@@ -1,0 +1,18 @@
+[project]
+name = "mmx-agents"
+version = "0.1.0"
+description = "Agent-assisted Media ROI / MMX platform: deterministic core, bounded agents, human approval."
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = ["ignore:Using `httpx`:DeprecationWarning"]
+
+[tool.ruff]
+line-length = 140
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501", "B008"]

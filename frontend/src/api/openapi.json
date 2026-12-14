@@ -1,0 +1,2628 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "MMX Agents",
+  "description": "Agent-assisted Media ROI / MMX platform. Deterministic core, bounded agents, human approval for meaning-changing actions.",
+  "version": "0.1.0"
+ },
+ "paths": {
+  "/api/runs/{run_id}/agents/{agent}/start": {
+   "post": {
+    "tags": [
+     "agents"
+    ],
+    "summary": "Start",
+    "operationId": "start_api_runs__run_id__agents__agent__start_post",
+    "parameters": [
+     {
+      "name": "run_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Run Id"
+      }
+     },
+     {
+      "name": "agent",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Agent"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AgentRun"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/runs/{run_id}/agents": {
+   "get": {
+    "tags": [
+     "agents"
+    ],
+    "summary": "List Agent Runs",
+    "operationId": "list_agent_runs_api_runs__run_id__agents_get",
+    "parameters": [
+     {
+      "name": "run_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Run Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/AgentRun"
+         },
+         "title": "Response List Agent Runs Api Runs  Run Id  Agents Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/health": {
+   "get": {
+    "tags": [
+     "health"
+    ],
+    "summary": "Health",
+    "operationId": "health_api_health_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Health Api Health Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/llm/status": {
+   "get": {
+    "tags": [
+     "llm"
+    ],
+    "summary": "Status",
+    "operationId": "status_api_llm_status_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GatewayStatus"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/llm/config": {
+   "post": {
+    "tags": [
+     "llm"
+    ],
+    "summary": "Configure",
+    "description": "Runtime switch for the session. Persistent defaults live in backend/.env.",
+    "operationId": "configure_api_llm_config_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LLMConfig"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GatewayStatus"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/llm/test": {
+   "post": {
+    "tags": [
+     "llm"
+    ],
+    "summary": "Test",
+    "operationId": "test_api_llm_test_post",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LLMResult"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/llm/reset-breaker": {
+   "post": {
+    "tags": [
+     "llm"
+    ],
+    "summary": "Reset Breaker",
+    "operationId": "reset_breaker_api_llm_reset_breaker_post",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GatewayStatus"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/meta/registries": {
+   "get": {
+    "tags": [
+     "meta"
+    ],
+    "summary": "Registries",
+    "operationId": "registries_api_meta_registries_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "type": "object",
+         "title": "Response Registries Api Meta Registries Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/runs/{run_id}/issues/{issue_id}/apply": {
+   "post": {
+    "tags": [
+     "repair"
+    ],
+    "summary": "Apply Fix",
+    "description": "Tier 0/1 only. Tier 2 returns APPROVAL_REQUIRED.",
+    "operationId": "apply_fix_api_runs__run_id__issues__issue_id__apply_post",
+    "parameters": [
+     {
+      "name": "run_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Run Id"
+      }
+     },
+     {
+      "name": "issue_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Issue Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/OptionRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RecipeStep"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/runs/{run_id}/issues/{issue_id}/propose": {
+   "post": {
+    "tags": [
+     "repair"
+    ],
+    "summary": "Propose",
+    "operationId": "propose_api_runs__run_id__issues__issue_id__propose_post",
+    "parameters": [
+     {
+      "name": "run_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Run Id"
+      }
+     },
+     {
+      "name": "issue_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Issue Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/OptionRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Proposal"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/runs/{run_id}/proposals/{proposal_id}/approve": {
+   "post": {
+    "tags": [
+     "repair"
+    ],
+    "summary": "Approve",
+    "description": "Issues a token bound to the exact parameters, then applies with that token.",
+    "operationId": "approve_api_runs__run_id__proposals__proposal_id__approve_post",
+    "parameters": [
+     {
+      "name": "run_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Run Id"
+      }
+     },
+     {
+      "name": "proposal_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Proposal Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DecisionRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ApproveResponse"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/runs/{run_id}/proposals/{proposal_id}/reject": {
+   "post": {
+    "tags": [
+     "repair"
+    ],
+    "summary": "Reject",
+    "operationId": "reject_api_runs__run_id__proposals__proposal_id__reject_post",
+    "parameters": [
+     {
+      "name": "run_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Run Id"
+      }
+     },
+     {
+      "name": "proposal_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Proposal Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DecisionRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Proposal"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/runs/{run_id}/recipe/{step_id}/undo": {
+   "post": {
+    "tags": [
+     "repair"
+    ],
+    "summary": "Undo",
+    "operationId": "undo_api_runs__run_id__recipe__step_id__undo_post",
+    "parameters": [
+     {
+      "name": "run_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Run Id"
+      }
+     },
+     {
+      "name": "step_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Step Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DecisionRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RunState"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/runs/{run_id}/preview": {
+   "post": {
+    "tags": [
+     "repair"
+    ],
+    "summary": "Preview",
+    "operationId": "preview_api_runs__run_id__preview_post",
+    "parameters": [
+     {
+      "name": "run_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Run Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PreviewRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Preview"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/runs": {
+   "get": {
+    "tags": [
+     "runs"
+    ],
+    "summary": "List Runs",
+    "operationId": "list_runs_api_runs_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/RunSummary"
+         },
+         "type": "array",
+         "title": "Response List Runs Api Runs Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/runs/synthetic": {
+   "post": {
+    "tags": [
+     "runs"
+    ],
+    "summary": "Create Synthetic",
+    "operationId": "create_synthetic_api_runs_synthetic_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SyntheticRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RunState"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/runs/upload": {
+   "post": {
+    "tags": [
+     "runs"
+    ],
+    "summary": "Upload",
+    "operationId": "upload_api_runs_upload_post",
+    "requestBody": {
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_upload_api_runs_upload_post"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RunState"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/runs/{run_id}": {
+   "get": {
+    "tags": [
+     "runs"
+    ],
+    "summary": "Get Run",
+    "operationId": "get_run_api_runs__run_id__get",
+    "parameters": [
+     {
+      "name": "run_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Run Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RunState"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/runs/{run_id}/validate": {
+   "post": {
+    "tags": [
+     "runs"
+    ],
+    "summary": "Validate",
+    "operationId": "validate_api_runs__run_id__validate_post",
+    "parameters": [
+     {
+      "name": "run_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Run Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RunState"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/runs/{run_id}/panel": {
+   "post": {
+    "tags": [
+     "runs"
+    ],
+    "summary": "Build Panel",
+    "operationId": "build_panel_api_runs__run_id__panel_post",
+    "parameters": [
+     {
+      "name": "run_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Run Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RunState"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/runs/{run_id}/files/{filename}": {
+   "get": {
+    "tags": [
+     "runs"
+    ],
+    "summary": "File Page",
+    "operationId": "file_page_api_runs__run_id__files__filename__get",
+    "parameters": [
+     {
+      "name": "run_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Run Id"
+      }
+     },
+     {
+      "name": "filename",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Filename"
+      }
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "default": 0,
+       "title": "Offset"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "default": 50,
+       "title": "Limit"
+      }
+     },
+     {
+      "name": "flagged",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "boolean",
+       "default": false,
+       "title": "Flagged"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/runs/{run_id}/actions": {
+   "get": {
+    "tags": [
+     "runs"
+    ],
+    "summary": "Actions",
+    "operationId": "actions_api_runs__run_id__actions_get",
+    "parameters": [
+     {
+      "name": "run_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Run Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/runs/{run_id}/llm-audit": {
+   "get": {
+    "tags": [
+     "runs"
+    ],
+    "summary": "Llm Audit",
+    "operationId": "llm_audit_api_runs__run_id__llm_audit_get",
+    "parameters": [
+     {
+      "name": "run_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Run Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/runs/{run_id}/version": {
+   "get": {
+    "tags": [
+     "runs"
+    ],
+    "summary": "Version",
+    "operationId": "version_api_runs__run_id__version_get",
+    "parameters": [
+     {
+      "name": "run_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Run Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/runs/{run_id}/evaluation": {
+   "get": {
+    "tags": [
+     "runs"
+    ],
+    "summary": "Evaluation",
+    "operationId": "evaluation_api_runs__run_id__evaluation_get",
+    "parameters": [
+     {
+      "name": "run_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Run Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "Actor": {
+    "type": "string",
+    "enum": [
+     "agent",
+     "human",
+     "system"
+    ],
+    "title": "Actor"
+   },
+   "AgentEvent": {
+    "properties": {
+     "seq": {
+      "type": "integer",
+      "title": "Seq"
+     },
+     "ts": {
+      "type": "string",
+      "title": "Ts"
+     },
+     "kind": {
+      "$ref": "#/components/schemas/EventKind"
+     },
+     "message": {
+      "type": "string",
+      "title": "Message"
+     },
+     "source": {
+      "$ref": "#/components/schemas/Source",
+      "default": "deterministic"
+     },
+     "data": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Data"
+     }
+    },
+    "type": "object",
+    "required": [
+     "seq",
+     "ts",
+     "kind",
+     "message",
+     "source",
+     "data"
+    ],
+    "title": "AgentEvent"
+   },
+   "AgentRun": {
+    "properties": {
+     "agent_run_id": {
+      "type": "string",
+      "title": "Agent Run Id"
+     },
+     "agent": {
+      "type": "string",
+      "title": "Agent"
+     },
+     "status": {
+      "$ref": "#/components/schemas/AgentRunStatus",
+      "default": "running"
+     },
+     "started_at": {
+      "type": "string",
+      "title": "Started At"
+     },
+     "finished_at": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Finished At"
+     },
+     "iterations": {
+      "type": "integer",
+      "title": "Iterations",
+      "default": 0
+     },
+     "llm_calls": {
+      "type": "integer",
+      "title": "Llm Calls",
+      "default": 0
+     },
+     "llm_mode": {
+      "type": "string",
+      "title": "Llm Mode",
+      "default": "none"
+     },
+     "events": {
+      "items": {
+       "$ref": "#/components/schemas/AgentEvent"
+      },
+      "type": "array",
+      "title": "Events"
+     },
+     "brief": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/DiagnosticBrief"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "agent_run_id",
+     "agent",
+     "status",
+     "started_at",
+     "finished_at",
+     "iterations",
+     "llm_calls",
+     "llm_mode",
+     "events",
+     "brief"
+    ],
+    "title": "AgentRun"
+   },
+   "AgentRunStatus": {
+    "type": "string",
+    "enum": [
+     "running",
+     "completed",
+     "escalated",
+     "failed"
+    ],
+    "title": "AgentRunStatus"
+   },
+   "ApproveResponse": {
+    "properties": {
+     "proposal": {
+      "$ref": "#/components/schemas/Proposal"
+     },
+     "step": {
+      "$ref": "#/components/schemas/RecipeStep"
+     }
+    },
+    "type": "object",
+    "required": [
+     "proposal",
+     "step"
+    ],
+    "title": "ApproveResponse"
+   },
+   "Body_upload_api_runs_upload_post": {
+    "properties": {
+     "files": {
+      "items": {
+       "type": "string",
+       "format": "binary",
+       "contentMediaType": "application/octet-stream"
+      },
+      "type": "array",
+      "title": "Files"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     }
+    },
+    "type": "object",
+    "required": [
+     "files"
+    ],
+    "title": "Body_upload_api_runs_upload_post"
+   },
+   "ColumnProfile": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "dtype": {
+      "type": "string",
+      "title": "Dtype"
+     },
+     "non_null": {
+      "type": "integer",
+      "title": "Non Null"
+     },
+     "nulls": {
+      "type": "integer",
+      "title": "Nulls"
+     },
+     "n_unique": {
+      "type": "integer",
+      "title": "N Unique"
+     },
+     "min": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Min"
+     },
+     "max": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Max"
+     },
+     "mean": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Mean"
+     }
+    },
+    "type": "object",
+    "required": [
+     "name",
+     "dtype",
+     "non_null",
+     "nulls",
+     "n_unique",
+     "min",
+     "max",
+     "mean"
+    ],
+    "title": "ColumnProfile"
+   },
+   "DatasetProfile": {
+    "properties": {
+     "files": {
+      "items": {
+       "$ref": "#/components/schemas/FileProfile"
+      },
+      "type": "array",
+      "title": "Files"
+     },
+     "weeks": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Weeks"
+     },
+     "brands": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Brands"
+     },
+     "sales_channels": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Sales Channels"
+     },
+     "media": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Media"
+     }
+    },
+    "type": "object",
+    "required": [
+     "files",
+     "weeks",
+     "brands",
+     "sales_channels",
+     "media"
+    ],
+    "title": "DatasetProfile"
+   },
+   "DecisionRequest": {
+    "properties": {
+     "user": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "User"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     }
+    },
+    "type": "object",
+    "title": "DecisionRequest"
+   },
+   "DiagnosticBrief": {
+    "properties": {
+     "reason": {
+      "type": "string",
+      "title": "Reason"
+     },
+     "tried": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Tried"
+     },
+     "remaining_issues": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Remaining Issues"
+     },
+     "options": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Options"
+     }
+    },
+    "type": "object",
+    "required": [
+     "reason",
+     "tried",
+     "remaining_issues",
+     "options"
+    ],
+    "title": "DiagnosticBrief",
+    "description": "Handed to the human when an agent stops without finishing."
+   },
+   "EventKind": {
+    "type": "string",
+    "enum": [
+     "observe",
+     "plan",
+     "act",
+     "verify",
+     "escalate",
+     "llm",
+     "info",
+     "done"
+    ],
+    "title": "EventKind"
+   },
+   "FileInfo": {
+    "properties": {
+     "filename": {
+      "type": "string",
+      "title": "Filename"
+     },
+     "role": {
+      "$ref": "#/components/schemas/FileRole"
+     },
+     "rows": {
+      "type": "integer",
+      "title": "Rows"
+     },
+     "sha": {
+      "type": "string",
+      "title": "Sha"
+     }
+    },
+    "type": "object",
+    "required": [
+     "filename",
+     "role",
+     "rows",
+     "sha"
+    ],
+    "title": "FileInfo"
+   },
+   "FileProfile": {
+    "properties": {
+     "filename": {
+      "type": "string",
+      "title": "Filename"
+     },
+     "role": {
+      "$ref": "#/components/schemas/FileRole"
+     },
+     "rows": {
+      "type": "integer",
+      "title": "Rows"
+     },
+     "columns": {
+      "items": {
+       "$ref": "#/components/schemas/ColumnProfile"
+      },
+      "type": "array",
+      "title": "Columns"
+     },
+     "date_min": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Date Min"
+     },
+     "date_max": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Date Max"
+     },
+     "inferred_frequency": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Inferred Frequency"
+     },
+     "brands": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Brands"
+     }
+    },
+    "type": "object",
+    "required": [
+     "filename",
+     "role",
+     "rows",
+     "columns",
+     "date_min",
+     "date_max",
+     "inferred_frequency",
+     "brands"
+    ],
+    "title": "FileProfile"
+   },
+   "FileRole": {
+    "type": "string",
+    "enum": [
+     "sales",
+     "national_media",
+     "retail_media",
+     "trade",
+     "tracker",
+     "lift_studies",
+     "margins",
+     "unknown"
+    ],
+    "title": "FileRole"
+   },
+   "FixCandidate": {
+    "properties": {
+     "fix_code": {
+      "type": "string",
+      "title": "Fix Code"
+     },
+     "params": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Params"
+     },
+     "tier": {
+      "$ref": "#/components/schemas/Tier"
+     },
+     "rationale": {
+      "type": "string",
+      "title": "Rationale"
+     }
+    },
+    "type": "object",
+    "required": [
+     "fix_code",
+     "params",
+     "tier",
+     "rationale"
+    ],
+    "title": "FixCandidate"
+   },
+   "GatewayStatus": {
+    "properties": {
+     "active_provider": {
+      "type": "string",
+      "title": "Active Provider"
+     },
+     "active_model": {
+      "type": "string",
+      "title": "Active Model"
+     },
+     "fallback_provider": {
+      "type": "string",
+      "title": "Fallback Provider"
+     },
+     "egress": {
+      "type": "string",
+      "title": "Egress"
+     },
+     "replay_cache": {
+      "type": "boolean",
+      "title": "Replay Cache"
+     },
+     "breaker_open": {
+      "type": "boolean",
+      "title": "Breaker Open"
+     },
+     "consecutive_failures": {
+      "type": "integer",
+      "title": "Consecutive Failures"
+     },
+     "calls_this_session": {
+      "type": "integer",
+      "title": "Calls This Session"
+     },
+     "providers": {
+      "items": {
+       "$ref": "#/components/schemas/ProviderStatus"
+      },
+      "type": "array",
+      "title": "Providers"
+     }
+    },
+    "type": "object",
+    "required": [
+     "active_provider",
+     "active_model",
+     "fallback_provider",
+     "egress",
+     "replay_cache",
+     "breaker_open",
+     "consecutive_failures",
+     "calls_this_session",
+     "providers"
+    ],
+    "title": "GatewayStatus"
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "type": "array",
+      "title": "Detail"
+     }
+    },
+    "type": "object",
+    "title": "HTTPValidationError"
+   },
+   "Issue": {
+    "properties": {
+     "issue_id": {
+      "type": "string",
+      "title": "Issue Id"
+     },
+     "validator": {
+      "type": "string",
+      "title": "Validator"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "message": {
+      "type": "string",
+      "title": "Message"
+     },
+     "severity": {
+      "$ref": "#/components/schemas/Severity"
+     },
+     "file": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "File"
+     },
+     "brand": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Brand"
+     },
+     "media": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Media"
+     },
+     "column": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Column"
+     },
+     "rows_affected": {
+      "type": "integer",
+      "title": "Rows Affected",
+      "default": 0
+     },
+     "evidence": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Evidence"
+     },
+     "candidates": {
+      "items": {
+       "$ref": "#/components/schemas/FixCandidate"
+      },
+      "type": "array",
+      "title": "Candidates"
+     },
+     "resolved": {
+      "type": "boolean",
+      "title": "Resolved",
+      "default": false
+     }
+    },
+    "type": "object",
+    "required": [
+     "issue_id",
+     "validator",
+     "title",
+     "message",
+     "severity",
+     "file",
+     "brand",
+     "media",
+     "column",
+     "rows_affected",
+     "evidence",
+     "candidates",
+     "resolved"
+    ],
+    "title": "Issue"
+   },
+   "LLMConfig": {
+    "properties": {
+     "provider": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "none",
+         "groq",
+         "openai",
+         "anthropic",
+         "ollama"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Provider"
+     },
+     "model": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Model"
+     },
+     "egress": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "off",
+         "redacted",
+         "stats"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Egress"
+     }
+    },
+    "type": "object",
+    "title": "LLMConfig"
+   },
+   "LLMResult": {
+    "properties": {
+     "ok": {
+      "type": "boolean",
+      "title": "Ok"
+     },
+     "text": {
+      "type": "string",
+      "title": "Text",
+      "default": ""
+     },
+     "data": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Data"
+     },
+     "provider": {
+      "type": "string",
+      "title": "Provider",
+      "default": "none"
+     },
+     "model": {
+      "type": "string",
+      "title": "Model",
+      "default": ""
+     },
+     "source": {
+      "$ref": "#/components/schemas/Source",
+      "default": "deterministic"
+     },
+     "latency_ms": {
+      "type": "integer",
+      "title": "Latency Ms",
+      "default": 0
+     },
+     "tokens_in": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tokens In"
+     },
+     "tokens_out": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tokens Out"
+     },
+     "error": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Error"
+     }
+    },
+    "type": "object",
+    "required": [
+     "ok",
+     "text",
+     "data",
+     "provider",
+     "model",
+     "source",
+     "latency_ms",
+     "tokens_in",
+     "tokens_out",
+     "error"
+    ],
+    "title": "LLMResult"
+   },
+   "OptionRequest": {
+    "properties": {
+     "option": {
+      "type": "integer",
+      "title": "Option",
+      "default": 0
+     },
+     "rationale": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rationale"
+     }
+    },
+    "type": "object",
+    "title": "OptionRequest"
+   },
+   "PanelSummary": {
+    "properties": {
+     "tables": {
+      "items": {
+       "$ref": "#/components/schemas/TableSummary"
+      },
+      "type": "array",
+      "title": "Tables"
+     },
+     "spend_reconciles": {
+      "type": "boolean",
+      "title": "Spend Reconciles"
+     },
+     "spend_source_total": {
+      "type": "number",
+      "title": "Spend Source Total"
+     },
+     "spend_panel_total": {
+      "type": "number",
+      "title": "Spend Panel Total"
+     },
+     "model_ready": {
+      "type": "boolean",
+      "title": "Model Ready"
+     },
+     "blocking_reasons": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Blocking Reasons"
+     }
+    },
+    "type": "object",
+    "required": [
+     "tables",
+     "spend_reconciles",
+     "spend_source_total",
+     "spend_panel_total",
+     "model_ready",
+     "blocking_reasons"
+    ],
+    "title": "PanelSummary"
+   },
+   "Preview": {
+    "properties": {
+     "rows_affected": {
+      "type": "integer",
+      "title": "Rows Affected"
+     },
+     "summary": {
+      "type": "string",
+      "title": "Summary"
+     },
+     "before": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "type": "array",
+      "title": "Before"
+     },
+     "after": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "type": "array",
+      "title": "After"
+     }
+    },
+    "type": "object",
+    "required": [
+     "rows_affected",
+     "summary",
+     "before",
+     "after"
+    ],
+    "title": "Preview",
+    "description": "Before/after preview shown to the approver."
+   },
+   "PreviewRequest": {
+    "properties": {
+     "fix_code": {
+      "type": "string",
+      "title": "Fix Code"
+     },
+     "params": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Params"
+     }
+    },
+    "type": "object",
+    "required": [
+     "fix_code",
+     "params"
+    ],
+    "title": "PreviewRequest"
+   },
+   "Proposal": {
+    "properties": {
+     "proposal_id": {
+      "type": "string",
+      "title": "Proposal Id"
+     },
+     "issue_id": {
+      "type": "string",
+      "title": "Issue Id"
+     },
+     "fix_code": {
+      "type": "string",
+      "title": "Fix Code"
+     },
+     "params": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Params"
+     },
+     "tier": {
+      "$ref": "#/components/schemas/Tier"
+     },
+     "rationale": {
+      "type": "string",
+      "title": "Rationale"
+     },
+     "evidence": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Evidence"
+     },
+     "preview": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Preview"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "proposed_by": {
+      "$ref": "#/components/schemas/Actor"
+     },
+     "created_at": {
+      "type": "string",
+      "title": "Created At"
+     },
+     "status": {
+      "$ref": "#/components/schemas/ProposalStatus",
+      "default": "pending"
+     },
+     "decided_by": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Decided By"
+     },
+     "decided_at": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Decided At"
+     },
+     "decision_note": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Decision Note"
+     }
+    },
+    "type": "object",
+    "required": [
+     "proposal_id",
+     "issue_id",
+     "fix_code",
+     "params",
+     "tier",
+     "rationale",
+     "evidence",
+     "preview",
+     "proposed_by",
+     "created_at",
+     "status",
+     "decided_by",
+     "decided_at",
+     "decision_note"
+    ],
+    "title": "Proposal"
+   },
+   "ProposalStatus": {
+    "type": "string",
+    "enum": [
+     "pending",
+     "approved",
+     "rejected",
+     "applied",
+     "expired"
+    ],
+    "title": "ProposalStatus"
+   },
+   "ProviderStatus": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "configured": {
+      "type": "boolean",
+      "title": "Configured"
+     },
+     "model": {
+      "type": "string",
+      "title": "Model"
+     },
+     "is_active": {
+      "type": "boolean",
+      "title": "Is Active"
+     },
+     "is_fallback": {
+      "type": "boolean",
+      "title": "Is Fallback"
+     }
+    },
+    "type": "object",
+    "required": [
+     "name",
+     "configured",
+     "model",
+     "is_active",
+     "is_fallback"
+    ],
+    "title": "ProviderStatus"
+   },
+   "RecipeStep": {
+    "properties": {
+     "step_id": {
+      "type": "string",
+      "title": "Step Id"
+     },
+     "fix_code": {
+      "type": "string",
+      "title": "Fix Code"
+     },
+     "params": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Params"
+     },
+     "tier": {
+      "$ref": "#/components/schemas/Tier"
+     },
+     "issue_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Issue Id"
+     },
+     "applied_by": {
+      "$ref": "#/components/schemas/Actor"
+     },
+     "approval_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Approval Id"
+     },
+     "applied_at": {
+      "type": "string",
+      "title": "Applied At"
+     },
+     "undone": {
+      "type": "boolean",
+      "title": "Undone",
+      "default": false
+     }
+    },
+    "type": "object",
+    "required": [
+     "step_id",
+     "fix_code",
+     "params",
+     "tier",
+     "issue_id",
+     "applied_by",
+     "approval_id",
+     "applied_at",
+     "undone"
+    ],
+    "title": "RecipeStep",
+    "description": "One replayable transformation of the working copy. Raw files are never touched."
+   },
+   "RunKind": {
+    "type": "string",
+    "enum": [
+     "synthetic",
+     "upload"
+    ],
+    "title": "RunKind"
+   },
+   "RunState": {
+    "properties": {
+     "run_id": {
+      "type": "string",
+      "title": "Run Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "kind": {
+      "$ref": "#/components/schemas/RunKind"
+     },
+     "created_at": {
+      "type": "string",
+      "title": "Created At"
+     },
+     "updated_at": {
+      "type": "string",
+      "title": "Updated At",
+      "default": ""
+     },
+     "seed": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Seed"
+     },
+     "synth_mode": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Synth Mode"
+     },
+     "files": {
+      "items": {
+       "$ref": "#/components/schemas/FileInfo"
+      },
+      "type": "array",
+      "title": "Files"
+     },
+     "profile": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/DatasetProfile"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "issues": {
+      "items": {
+       "$ref": "#/components/schemas/Issue"
+      },
+      "type": "array",
+      "title": "Issues"
+     },
+     "recipe": {
+      "items": {
+       "$ref": "#/components/schemas/RecipeStep"
+      },
+      "type": "array",
+      "title": "Recipe"
+     },
+     "proposals": {
+      "items": {
+       "$ref": "#/components/schemas/Proposal"
+      },
+      "type": "array",
+      "title": "Proposals"
+     },
+     "agent_runs": {
+      "items": {
+       "$ref": "#/components/schemas/AgentRun"
+      },
+      "type": "array",
+      "title": "Agent Runs"
+     },
+     "panel": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/PanelSummary"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "stages": {
+      "additionalProperties": {
+       "$ref": "#/components/schemas/StageStatus"
+      },
+      "type": "object",
+      "title": "Stages"
+     },
+     "meta": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Meta"
+     }
+    },
+    "type": "object",
+    "required": [
+     "run_id",
+     "name",
+     "kind",
+     "created_at",
+     "updated_at",
+     "seed",
+     "synth_mode",
+     "files",
+     "profile",
+     "issues",
+     "recipe",
+     "proposals",
+     "agent_runs",
+     "panel",
+     "stages",
+     "meta"
+    ],
+    "title": "RunState"
+   },
+   "RunSummary": {
+    "properties": {
+     "run_id": {
+      "type": "string",
+      "title": "Run Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "kind": {
+      "$ref": "#/components/schemas/RunKind"
+     },
+     "created_at": {
+      "type": "string",
+      "title": "Created At"
+     },
+     "seed": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Seed"
+     },
+     "open_issues": {
+      "type": "integer",
+      "title": "Open Issues"
+     },
+     "pending_approvals": {
+      "type": "integer",
+      "title": "Pending Approvals"
+     },
+     "stages": {
+      "additionalProperties": {
+       "$ref": "#/components/schemas/StageStatus"
+      },
+      "type": "object",
+      "title": "Stages"
+     }
+    },
+    "type": "object",
+    "required": [
+     "run_id",
+     "name",
+     "kind",
+     "created_at",
+     "seed",
+     "open_issues",
+     "pending_approvals",
+     "stages"
+    ],
+    "title": "RunSummary"
+   },
+   "Severity": {
+    "type": "string",
+    "enum": [
+     "info",
+     "warn",
+     "blocker"
+    ],
+    "title": "Severity"
+   },
+   "Source": {
+    "type": "string",
+    "enum": [
+     "live",
+     "replay",
+     "fallback",
+     "deterministic"
+    ],
+    "title": "Source",
+    "description": "Provenance badge carried by every agent/LLM output."
+   },
+   "StageStatus": {
+    "type": "string",
+    "enum": [
+     "pending",
+     "ok",
+     "warn",
+     "blocked",
+     "running"
+    ],
+    "title": "StageStatus"
+   },
+   "SyntheticRequest": {
+    "properties": {
+     "seed": {
+      "type": "integer",
+      "maximum": 2147483647.0,
+      "minimum": 0.0,
+      "title": "Seed",
+      "default": 42
+     },
+     "mode": {
+      "type": "string",
+      "enum": [
+       "matched",
+       "stress"
+      ],
+      "title": "Mode",
+      "default": "matched"
+     },
+     "name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     }
+    },
+    "type": "object",
+    "title": "SyntheticRequest"
+   },
+   "TableSummary": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "grain": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Grain"
+     },
+     "rows": {
+      "type": "integer",
+      "title": "Rows"
+     },
+     "rows_flagged_excluded": {
+      "type": "integer",
+      "title": "Rows Flagged Excluded"
+     },
+     "unique_key_ok": {
+      "type": "boolean",
+      "title": "Unique Key Ok"
+     },
+     "columns": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Columns"
+     }
+    },
+    "type": "object",
+    "required": [
+     "name",
+     "grain",
+     "rows",
+     "rows_flagged_excluded",
+     "unique_key_ok",
+     "columns"
+    ],
+    "title": "TableSummary"
+   },
+   "Tier": {
+    "type": "integer",
+    "enum": [
+     0,
+     1,
+     2
+    ],
+    "title": "Tier",
+    "description": "Action risk tier. Gates are about *meaning*, not undo (raw data is immutable)."
+   },
+   "ValidationError": {
+    "properties": {
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "type": "array",
+      "title": "Location"
+     },
+     "msg": {
+      "type": "string",
+      "title": "Message"
+     },
+     "type": {
+      "type": "string",
+      "title": "Error Type"
+     },
+     "input": {
+      "title": "Input"
+     },
+     "ctx": {
+      "type": "object",
+      "title": "Context"
+     }
+    },
+    "type": "object",
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError"
+   }
+  }
+ }
+}
