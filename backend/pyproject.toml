@@ -1,13 +1,14 @@
 [project]
 name = "mmx-agents"
-version = "0.1.0"
+version = "1.0.0"
 description = "Agent-assisted Media ROI / MMX platform: deterministic core, bounded agents, human approval."
 requires-python = ">=3.10"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
-filterwarnings = ["ignore:Using `httpx`:DeprecationWarning"]
+markers = ["slow: runs a real (tiny) MCMC fit"]
+filterwarnings = ["ignore:Using `httpx`"]
 
 [tool.ruff]
 line-length = 140

@@ -3,7 +3,7 @@
  "info": {
   "title": "MMX Agents",
   "description": "Agent-assisted Media ROI / MMX platform. Deterministic core, bounded agents, human approval for meaning-changing actions.",
-  "version": "0.1.0"
+  "version": "0.3.0"
  },
  "paths": {
   "/api/runs/{run_id}/agents/{agent}/start": {
@@ -103,6 +103,339 @@
     }
    }
   },
+  "/api/runs/{run_id}/calibrations": {
+   "get": {
+    "tags": [
+     "calibration"
+    ],
+    "summary": "List Calibrations",
+    "operationId": "list_calibrations_api_runs__run_id__calibrations_get",
+    "parameters": [
+     {
+      "name": "run_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Run Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/CalibrationProposal"
+         },
+         "title": "Response List Calibrations Api Runs  Run Id  Calibrations Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/runs/{run_id}/calibrations/check": {
+   "post": {
+    "tags": [
+     "calibration"
+    ],
+    "summary": "Check",
+    "description": "Calibration protocol: estimand check, overlap check, prior from the study's own interval.",
+    "operationId": "check_api_runs__run_id__calibrations_check_post",
+    "parameters": [
+     {
+      "name": "run_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Run Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LiftStudy-Input"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CalibrationProposal"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/runs/{run_id}/calibrations/{proposal_id}/decide": {
+   "post": {
+    "tags": [
+     "calibration"
+    ],
+    "summary": "Decide",
+    "description": "Tier 2: approve or reject the exact prior (bound to its parameter hash).",
+    "operationId": "decide_api_runs__run_id__calibrations__proposal_id__decide_post",
+    "parameters": [
+     {
+      "name": "run_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Run Id"
+      }
+     },
+     {
+      "name": "proposal_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Proposal Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Decision"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CalibrationProposal"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/runs/{run_id}/export/{name}": {
+   "get": {
+    "tags": [
+     "outputs"
+    ],
+    "summary": "Export",
+    "description": "results_bundle | model_card | dataset_manifest | scenarios | audit_log, as a downloadable JSON file.",
+    "operationId": "export_api_runs__run_id__export__name__get",
+    "parameters": [
+     {
+      "name": "run_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Run Id"
+      }
+     },
+     {
+      "name": "name",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Name"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/runs/{run_id}/decomposition": {
+   "get": {
+    "tags": [
+     "outputs"
+    ],
+    "summary": "Decomposition",
+    "description": "Grouped Shapley contributions of the active model (computed once, then cached).",
+    "operationId": "decomposition_api_runs__run_id__decomposition_get",
+    "parameters": [
+     {
+      "name": "run_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Run Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/runs/{run_id}/change-log": {
+   "get": {
+    "tags": [
+     "outputs"
+    ],
+    "summary": "Change Log",
+    "operationId": "change_log_api_runs__run_id__change_log_get",
+    "parameters": [
+     {
+      "name": "run_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Run Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/runs/{run_id}/advisories": {
+   "get": {
+    "tags": [
+     "outputs"
+    ],
+    "summary": "Model Advisories",
+    "description": "Findings a refit cannot fix (collinear flighting, prior-dominated channels) and the test that would.",
+    "operationId": "model_advisories_api_runs__run_id__advisories_get",
+    "parameters": [
+     {
+      "name": "run_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Run Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/api/health": {
    "get": {
     "tags": [
@@ -119,6 +452,296 @@
          "additionalProperties": true,
          "type": "object",
          "title": "Response Health Api Health Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/runs/{run_id}/insights/ask": {
+   "post": {
+    "tags": [
+     "insights"
+    ],
+    "summary": "Ask",
+    "description": "Free-text question: route -> read-only tools -> compose -> numeric grounding + claim-type gates.",
+    "operationId": "ask_api_runs__run_id__insights_ask_post",
+    "parameters": [
+     {
+      "name": "run_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Run Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Question"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InsightAnswer"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/runs/{run_id}/insights/menu": {
+   "get": {
+    "tags": [
+     "insights"
+    ],
+    "summary": "Menu",
+    "description": "Question menu (works with the LLM off): fixed templates over the same tools.",
+    "operationId": "menu_api_runs__run_id__insights_menu_get",
+    "parameters": [
+     {
+      "name": "run_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Run Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/runs/{run_id}/insights/template": {
+   "post": {
+    "tags": [
+     "insights"
+    ],
+    "summary": "Template",
+    "operationId": "template_api_runs__run_id__insights_template_post",
+    "parameters": [
+     {
+      "name": "run_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Run Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TemplateRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/InsightAnswer"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/runs/{run_id}/insights/history": {
+   "get": {
+    "tags": [
+     "insights"
+    ],
+    "summary": "History",
+    "operationId": "history_api_runs__run_id__insights_history_get",
+    "parameters": [
+     {
+      "name": "run_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Run Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/runs/{run_id}/insights/reconcile": {
+   "post": {
+    "tags": [
+     "insights"
+    ],
+    "summary": "Reconcile",
+    "description": "Platform-reported ROAS vs MMM incremental ROAS, with the reasons they differ.",
+    "operationId": "reconcile_api_runs__run_id__insights_reconcile_post",
+    "parameters": [
+     {
+      "name": "run_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Run Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Reconcile"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/runs/{run_id}/scenario-agent": {
+   "post": {
+    "tags": [
+     "insights"
+    ],
+    "summary": "Scenario Agent",
+    "description": "Plain-language goal -> typed request -> deterministic optimizer -> grounded narrative.",
+    "operationId": "scenario_agent_api_runs__run_id__scenario_agent_post",
+    "parameters": [
+     {
+      "name": "run_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Run Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ScenarioGoal"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ScenarioAgentAnswer"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
         }
        }
       }
@@ -247,6 +870,257 @@
          "additionalProperties": true,
          "type": "object",
          "title": "Response Registries Api Meta Registries Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/runs/{run_id}/models": {
+   "get": {
+    "tags": [
+     "models"
+    ],
+    "summary": "List Models",
+    "operationId": "list_models_api_runs__run_id__models_get",
+    "parameters": [
+     {
+      "name": "run_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Run Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/ModelVersion"
+         },
+         "title": "Response List Models Api Runs  Run Id  Models Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "models"
+    ],
+    "summary": "Start Fit",
+    "description": "Run live: starts a fit in a separate process and returns immediately (poll the version).",
+    "operationId": "start_fit_api_runs__run_id__models_post",
+    "parameters": [
+     {
+      "name": "run_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Run Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/FitRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ModelVersion"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/runs/{run_id}/models/{model_id}": {
+   "get": {
+    "tags": [
+     "models"
+    ],
+    "summary": "Get Model",
+    "operationId": "get_model_api_runs__run_id__models__model_id__get",
+    "parameters": [
+     {
+      "name": "run_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Run Id"
+      }
+     },
+     {
+      "name": "model_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Model Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ModelVersion"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/runs/{run_id}/models/{model_id}/results": {
+   "get": {
+    "tags": [
+     "models"
+    ],
+    "summary": "Results",
+    "operationId": "results_api_runs__run_id__models__model_id__results_get",
+    "parameters": [
+     {
+      "name": "run_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Run Id"
+      }
+     },
+     {
+      "name": "model_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Model Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ModelResults"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/runs/{run_id}/models/{model_id}/activate": {
+   "post": {
+    "tags": [
+     "models"
+    ],
+    "summary": "Activate",
+    "description": "Load a saved model: make it the one the Results views use.",
+    "operationId": "activate_api_runs__run_id__models__model_id__activate_post",
+    "parameters": [
+     {
+      "name": "run_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Run Id"
+      }
+     },
+     {
+      "name": "model_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Model Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ModelVersion"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
         }
        }
       }
@@ -1084,6 +1958,207 @@
      }
     }
    }
+  },
+  "/api/runs/{run_id}/scenarios/basis": {
+   "get": {
+    "tags": [
+     "scenarios"
+    ],
+    "summary": "Basis",
+    "description": "Plan quarter, assumptions and every channel's last-year quarter spend (for the form and what-if).",
+    "operationId": "basis_api_runs__run_id__scenarios_basis_get",
+    "parameters": [
+     {
+      "name": "run_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Run Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/runs/{run_id}/scenarios/run": {
+   "post": {
+    "tags": [
+     "scenarios"
+    ],
+    "summary": "Run",
+    "description": "Run the optimizer / goal-seek / what-if deterministically (not saved until you save it).",
+    "operationId": "run_api_runs__run_id__scenarios_run_post",
+    "parameters": [
+     {
+      "name": "run_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Run Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ScenarioRequest-Input"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ScenarioResult"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/runs/{run_id}/scenarios": {
+   "get": {
+    "tags": [
+     "scenarios"
+    ],
+    "summary": "List Saved",
+    "operationId": "list_saved_api_runs__run_id__scenarios_get",
+    "parameters": [
+     {
+      "name": "run_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Run Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/ScenarioResult"
+         },
+         "title": "Response List Saved Api Runs  Run Id  Scenarios Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/api/runs/{run_id}/scenarios/{scenario_id}/save": {
+   "post": {
+    "tags": [
+     "scenarios"
+    ],
+    "summary": "Save",
+    "operationId": "save_api_runs__run_id__scenarios__scenario_id__save_post",
+    "parameters": [
+     {
+      "name": "run_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Run Id"
+      }
+     },
+     {
+      "name": "scenario_id",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Scenario Id"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SaveRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ScenarioResult"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
   }
  },
  "components": {
@@ -1222,6 +2297,130 @@
     ],
     "title": "AgentRunStatus"
    },
+   "AllocationRow": {
+    "properties": {
+     "key": {
+      "type": "string",
+      "title": "Key"
+     },
+     "brand": {
+      "type": "string",
+      "title": "Brand"
+     },
+     "media": {
+      "type": "string",
+      "title": "Media"
+     },
+     "pot": {
+      "type": "string",
+      "title": "Pot"
+     },
+     "current_spend": {
+      "type": "number",
+      "title": "Current Spend"
+     },
+     "new_spend": {
+      "type": "number",
+      "title": "New Spend"
+     },
+     "change_pct": {
+      "type": "number",
+      "title": "Change Pct"
+     },
+     "multiplier": {
+      "type": "number",
+      "title": "Multiplier"
+     },
+     "lower": {
+      "type": "number",
+      "title": "Lower"
+     },
+     "upper": {
+      "type": "number",
+      "title": "Upper"
+     },
+     "at_bound": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "At Bound"
+     },
+     "optimised": {
+      "type": "boolean",
+      "title": "Optimised",
+      "default": true
+     },
+     "excluded_reason": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Excluded Reason"
+     },
+     "mroas_new": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Mroas New"
+     },
+     "marginal_profit_new": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Marginal Profit New"
+     },
+     "beyond_history": {
+      "type": "boolean",
+      "title": "Beyond History",
+      "default": false
+     },
+     "weakly_supported": {
+      "type": "boolean",
+      "title": "Weakly Supported",
+      "default": false
+     }
+    },
+    "type": "object",
+    "required": [
+     "key",
+     "brand",
+     "media",
+     "pot",
+     "current_spend",
+     "new_spend",
+     "change_pct",
+     "multiplier",
+     "lower",
+     "upper",
+     "at_bound",
+     "optimised",
+     "excluded_reason",
+     "mroas_new",
+     "marginal_profit_new",
+     "beyond_history",
+     "weakly_supported"
+    ],
+    "title": "AllocationRow"
+   },
    "ApproveResponse": {
     "properties": {
      "proposal": {
@@ -1266,6 +2465,182 @@
      "files"
     ],
     "title": "Body_upload_api_runs_upload_post"
+   },
+   "CalibrationProposal": {
+    "properties": {
+     "proposal_id": {
+      "type": "string",
+      "title": "Proposal Id"
+     },
+     "study": {
+      "$ref": "#/components/schemas/LiftStudy-Output"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "needs_info",
+       "declined",
+       "pending",
+       "approved",
+       "rejected"
+      ],
+      "title": "Status"
+     },
+     "steps": {
+      "items": {
+       "$ref": "#/components/schemas/CalibrationStep"
+      },
+      "type": "array",
+      "title": "Steps"
+     },
+     "prior": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Prior"
+     },
+     "current_model": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Current Model"
+     },
+     "param_hash": {
+      "type": "string",
+      "title": "Param Hash",
+      "default": ""
+     },
+     "created_at": {
+      "type": "string",
+      "title": "Created At"
+     },
+     "decided_by": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Decided By"
+     },
+     "decided_at": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Decided At"
+     },
+     "token": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Token"
+     },
+     "used_by_models": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Used By Models"
+     }
+    },
+    "type": "object",
+    "required": [
+     "proposal_id",
+     "study",
+     "status",
+     "steps",
+     "prior",
+     "current_model",
+     "param_hash",
+     "created_at",
+     "decided_by",
+     "decided_at",
+     "token",
+     "used_by_models"
+    ],
+    "title": "CalibrationProposal"
+   },
+   "CalibrationStep": {
+    "properties": {
+     "step": {
+      "type": "string",
+      "title": "Step"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "pass",
+       "warn",
+       "fail",
+       "info"
+      ],
+      "title": "Status"
+     },
+     "detail": {
+      "type": "string",
+      "title": "Detail"
+     }
+    },
+    "type": "object",
+    "required": [
+     "step",
+     "status",
+     "detail"
+    ],
+    "title": "CalibrationStep"
+   },
+   "Check": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "pass",
+       "warn",
+       "fail",
+       "info"
+      ],
+      "title": "Status"
+     },
+     "detail": {
+      "type": "string",
+      "title": "Detail"
+     }
+    },
+    "type": "object",
+    "required": [
+     "name",
+     "status",
+     "detail"
+    ],
+    "title": "Check"
    },
    "ColumnProfile": {
     "properties": {
@@ -1387,6 +2762,30 @@
      "media"
     ],
     "title": "DatasetProfile"
+   },
+   "Decision": {
+    "properties": {
+     "approve": {
+      "type": "boolean",
+      "title": "Approve"
+     },
+     "user": {
+      "type": "string",
+      "maxLength": 60,
+      "title": "User",
+      "default": "analyst"
+     },
+     "param_hash": {
+      "type": "string",
+      "title": "Param Hash"
+     }
+    },
+    "type": "object",
+    "required": [
+     "approve",
+     "param_hash"
+    ],
+    "title": "Decision"
    },
    "DecisionRequest": {
     "properties": {
@@ -1583,6 +2982,107 @@
     ],
     "title": "FileRole"
    },
+   "FitMode": {
+    "type": "string",
+    "enum": [
+     "quick",
+     "full",
+     "validation"
+    ],
+    "title": "FitMode"
+   },
+   "FitRequest": {
+    "properties": {
+     "mode": {
+      "$ref": "#/components/schemas/FitMode",
+      "default": "quick"
+     },
+     "variant": {
+      "$ref": "#/components/schemas/Variant",
+      "default": "champion"
+     },
+     "seed": {
+      "type": "integer",
+      "title": "Seed",
+      "default": 1
+     },
+     "fourier_order": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 3.0,
+        "minimum": 1.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fourier Order"
+     },
+     "target_accept": {
+      "anyOf": [
+       {
+        "type": "number",
+        "maximum": 0.99,
+        "minimum": 0.8
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Target Accept"
+     },
+     "tune": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 3000.0,
+        "minimum": 100.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tune"
+     },
+     "calibration_ids": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Calibration Ids"
+     },
+     "change": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Change"
+     },
+     "parent_model": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Parent Model"
+     },
+     "started_by": {
+      "type": "string",
+      "title": "Started By",
+      "default": "human"
+     }
+    },
+    "type": "object",
+    "title": "FitRequest"
+   },
    "FixCandidate": {
     "properties": {
      "fix_code": {
@@ -1610,6 +3110,29 @@
      "rationale"
     ],
     "title": "FixCandidate"
+   },
+   "GateResult": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "passed": {
+      "type": "boolean",
+      "title": "Passed"
+     },
+     "detail": {
+      "type": "string",
+      "title": "Detail"
+     }
+    },
+    "type": "object",
+    "required": [
+     "name",
+     "passed",
+     "detail"
+    ],
+    "title": "GateResult"
    },
    "GatewayStatus": {
     "properties": {
@@ -1679,6 +3202,120 @@
     },
     "type": "object",
     "title": "HTTPValidationError"
+   },
+   "InsightAnswer": {
+    "properties": {
+     "question": {
+      "type": "string",
+      "title": "Question"
+     },
+     "intent": {
+      "type": "string",
+      "title": "Intent"
+     },
+     "answer": {
+      "type": "string",
+      "title": "Answer"
+     },
+     "tool_calls": {
+      "items": {
+       "$ref": "#/components/schemas/ToolCallRecord"
+      },
+      "type": "array",
+      "title": "Tool Calls"
+     },
+     "gates": {
+      "items": {
+       "$ref": "#/components/schemas/GateResult"
+      },
+      "type": "array",
+      "title": "Gates"
+     },
+     "claim_types": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Claim Types"
+     },
+     "source": {
+      "type": "string",
+      "enum": [
+       "live",
+       "replay",
+       "fallback",
+       "deterministic"
+      ],
+      "title": "Source",
+      "default": "deterministic"
+     },
+     "provider": {
+      "type": "string",
+      "title": "Provider",
+      "default": ""
+     },
+     "model": {
+      "type": "string",
+      "title": "Model",
+      "default": ""
+     },
+     "llm_calls": {
+      "type": "integer",
+      "title": "Llm Calls",
+      "default": 0
+     },
+     "latency_ms": {
+      "type": "integer",
+      "title": "Latency Ms",
+      "default": 0
+     },
+     "regenerated": {
+      "type": "boolean",
+      "title": "Regenerated",
+      "default": false
+     },
+     "fell_back_to_table": {
+      "type": "boolean",
+      "title": "Fell Back To Table",
+      "default": false
+     },
+     "scenario": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Scenario"
+     },
+     "created_at": {
+      "type": "string",
+      "title": "Created At",
+      "default": ""
+     }
+    },
+    "type": "object",
+    "required": [
+     "question",
+     "intent",
+     "answer",
+     "tool_calls",
+     "gates",
+     "claim_types",
+     "source",
+     "provider",
+     "model",
+     "llm_calls",
+     "latency_ms",
+     "regenerated",
+     "fell_back_to_table",
+     "scenario",
+     "created_at"
+    ],
+    "title": "InsightAnswer"
    },
    "Issue": {
     "properties": {
@@ -1927,6 +3564,549 @@
      "error"
     ],
     "title": "LLMResult"
+   },
+   "LiftStudy-Input": {
+    "properties": {
+     "key": {
+      "type": "string",
+      "title": "Key",
+      "description": "Channel key, e.g. B:YOUTUBE"
+     },
+     "estimand": {
+      "type": "string",
+      "enum": [
+       "incremental_roas",
+       "pct_sales_lift",
+       "brand_awareness"
+      ],
+      "title": "Estimand",
+      "default": "incremental_roas"
+     },
+     "estimate": {
+      "type": "number",
+      "exclusiveMinimum": 0.0,
+      "title": "Estimate"
+     },
+     "ci_low": {
+      "anyOf": [
+       {
+        "type": "number",
+        "exclusiveMinimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ci Low"
+     },
+     "ci_high": {
+      "anyOf": [
+       {
+        "type": "number",
+        "exclusiveMinimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ci High"
+     },
+     "ci_level": {
+      "type": "number",
+      "maximum": 0.95,
+      "minimum": 0.8,
+      "title": "Ci Level",
+      "default": 0.9
+     },
+     "start": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Start"
+     },
+     "end": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "End"
+     },
+     "test_spend_inr": {
+      "anyOf": [
+       {
+        "type": "number",
+        "exclusiveMinimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Test Spend Inr",
+      "description": "Needed for a % sales lift; defaults to the channel's spend in the window"
+     },
+     "source": {
+      "type": "string",
+      "maxLength": 200,
+      "title": "Source",
+      "default": ""
+     }
+    },
+    "type": "object",
+    "required": [
+     "key",
+     "estimate"
+    ],
+    "title": "LiftStudy"
+   },
+   "LiftStudy-Output": {
+    "properties": {
+     "key": {
+      "type": "string",
+      "title": "Key",
+      "description": "Channel key, e.g. B:YOUTUBE"
+     },
+     "estimand": {
+      "type": "string",
+      "enum": [
+       "incremental_roas",
+       "pct_sales_lift",
+       "brand_awareness"
+      ],
+      "title": "Estimand",
+      "default": "incremental_roas"
+     },
+     "estimate": {
+      "type": "number",
+      "exclusiveMinimum": 0.0,
+      "title": "Estimate"
+     },
+     "ci_low": {
+      "anyOf": [
+       {
+        "type": "number",
+        "exclusiveMinimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ci Low"
+     },
+     "ci_high": {
+      "anyOf": [
+       {
+        "type": "number",
+        "exclusiveMinimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ci High"
+     },
+     "ci_level": {
+      "type": "number",
+      "maximum": 0.95,
+      "minimum": 0.8,
+      "title": "Ci Level",
+      "default": 0.9
+     },
+     "start": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Start"
+     },
+     "end": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "End"
+     },
+     "test_spend_inr": {
+      "anyOf": [
+       {
+        "type": "number",
+        "exclusiveMinimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Test Spend Inr",
+      "description": "Needed for a % sales lift; defaults to the channel's spend in the window"
+     },
+     "source": {
+      "type": "string",
+      "maxLength": 200,
+      "title": "Source",
+      "default": ""
+     }
+    },
+    "type": "object",
+    "required": [
+     "key",
+     "estimand",
+     "estimate",
+     "ci_low",
+     "ci_high",
+     "ci_level",
+     "start",
+     "end",
+     "test_spend_inr",
+     "source"
+    ],
+    "title": "LiftStudy"
+   },
+   "ModelResults": {
+    "properties": {
+     "model_id": {
+      "type": "string",
+      "title": "Model Id"
+     },
+     "roi": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "type": "array",
+      "title": "Roi"
+     },
+     "curves": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "type": "array",
+      "title": "Curves"
+     },
+     "brands": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "type": "array",
+      "title": "Brands"
+     },
+     "recovery": {
+      "anyOf": [
+       {
+        "items": {
+         "additionalProperties": true,
+         "type": "object"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Recovery"
+     },
+     "recovery_mode": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Recovery Mode"
+     }
+    },
+    "type": "object",
+    "required": [
+     "model_id",
+     "roi",
+     "curves",
+     "brands",
+     "recovery",
+     "recovery_mode"
+    ],
+    "title": "ModelResults"
+   },
+   "ModelSpec": {
+    "properties": {
+     "engine": {
+      "type": "string",
+      "title": "Engine",
+      "default": "pymc_hier"
+     },
+     "mode": {
+      "$ref": "#/components/schemas/FitMode",
+      "default": "quick"
+     },
+     "variant": {
+      "$ref": "#/components/schemas/Variant",
+      "default": "champion"
+     },
+     "chains": {
+      "type": "integer",
+      "title": "Chains",
+      "default": 2
+     },
+     "tune": {
+      "type": "integer",
+      "title": "Tune",
+      "default": 250
+     },
+     "draws": {
+      "type": "integer",
+      "title": "Draws",
+      "default": 250
+     },
+     "seed": {
+      "type": "integer",
+      "title": "Seed",
+      "default": 1
+     },
+     "holdout_weeks": {
+      "type": "integer",
+      "title": "Holdout Weeks",
+      "default": 0
+     },
+     "fourier_order": {
+      "type": "integer",
+      "title": "Fourier Order",
+      "default": 2
+     },
+     "target_accept": {
+      "type": "number",
+      "title": "Target Accept",
+      "default": 0.9
+     },
+     "parent_brands": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "type": "object",
+      "title": "Parent Brands"
+     },
+     "calibrations": {
+      "items": {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      "type": "array",
+      "title": "Calibrations"
+     },
+     "change": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Change"
+     },
+     "parent_model": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Parent Model"
+     },
+     "started_by": {
+      "type": "string",
+      "title": "Started By",
+      "default": "human"
+     }
+    },
+    "type": "object",
+    "required": [
+     "engine",
+     "mode",
+     "variant",
+     "chains",
+     "tune",
+     "draws",
+     "seed",
+     "holdout_weeks",
+     "fourier_order",
+     "target_accept",
+     "parent_brands",
+     "calibrations",
+     "change",
+     "parent_model",
+     "started_by"
+    ],
+    "title": "ModelSpec"
+   },
+   "ModelVersion": {
+    "properties": {
+     "model_id": {
+      "type": "string",
+      "title": "Model Id"
+     },
+     "run_id": {
+      "type": "string",
+      "title": "Run Id"
+     },
+     "spec": {
+      "$ref": "#/components/schemas/ModelSpec"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "queued",
+       "running",
+       "completed",
+       "failed"
+      ],
+      "title": "Status"
+     },
+     "phase": {
+      "type": "string",
+      "title": "Phase",
+      "default": ""
+     },
+     "created_at": {
+      "type": "string",
+      "title": "Created At"
+     },
+     "finished_at": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Finished At"
+     },
+     "elapsed_s": {
+      "type": "number",
+      "title": "Elapsed S",
+      "default": 0.0
+     },
+     "sampler_s": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sampler S"
+     },
+     "error": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Error"
+     },
+     "dataset_version": {
+      "type": "string",
+      "title": "Dataset Version",
+      "default": ""
+     },
+     "spec_hash": {
+      "type": "string",
+      "title": "Spec Hash",
+      "default": ""
+     },
+     "data_fingerprint": {
+      "type": "string",
+      "title": "Data Fingerprint",
+      "default": ""
+     },
+     "library_versions": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "type": "object",
+      "title": "Library Versions"
+     },
+     "scorecard": {
+      "items": {
+       "$ref": "#/components/schemas/ScoreRow"
+      },
+      "type": "array",
+      "title": "Scorecard"
+     },
+     "certified": {
+      "type": "boolean",
+      "title": "Certified",
+      "default": false
+     },
+     "notes": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Notes"
+     },
+     "is_active": {
+      "type": "boolean",
+      "title": "Is Active",
+      "default": false
+     },
+     "matches_current_data": {
+      "type": "boolean",
+      "title": "Matches Current Data",
+      "default": true
+     }
+    },
+    "type": "object",
+    "required": [
+     "model_id",
+     "run_id",
+     "spec",
+     "status",
+     "phase",
+     "created_at",
+     "finished_at",
+     "elapsed_s",
+     "sampler_s",
+     "error",
+     "dataset_version",
+     "spec_hash",
+     "data_fingerprint",
+     "library_versions",
+     "scorecard",
+     "certified",
+     "notes",
+     "is_active",
+     "matches_current_data"
+    ],
+    "title": "ModelVersion"
    },
    "OptionRequest": {
     "properties": {
@@ -2199,6 +4379,21 @@
     ],
     "title": "ProviderStatus"
    },
+   "Question": {
+    "properties": {
+     "question": {
+      "type": "string",
+      "maxLength": 500,
+      "minLength": 2,
+      "title": "Question"
+     }
+    },
+    "type": "object",
+    "required": [
+     "question"
+    ],
+    "title": "Question"
+   },
    "RecipeStep": {
     "properties": {
      "step_id": {
@@ -2266,6 +4461,26 @@
     ],
     "title": "RecipeStep",
     "description": "One replayable transformation of the working copy. Raw files are never touched."
+   },
+   "Reconcile": {
+    "properties": {
+     "key": {
+      "type": "string",
+      "title": "Key"
+     },
+     "platform_roas": {
+      "type": "number",
+      "maximum": 200.0,
+      "exclusiveMinimum": 0.0,
+      "title": "Platform Roas"
+     }
+    },
+    "type": "object",
+    "required": [
+     "key",
+     "platform_roas"
+    ],
+    "title": "Reconcile"
    },
    "RunKind": {
     "type": "string",
@@ -2465,6 +4680,636 @@
     ],
     "title": "RunSummary"
    },
+   "SaveRequest": {
+    "properties": {
+     "name": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 120
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "narrative": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 2000
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Narrative"
+     }
+    },
+    "type": "object",
+    "title": "SaveRequest"
+   },
+   "ScenarioAgentAnswer": {
+    "properties": {
+     "goal": {
+      "type": "string",
+      "title": "Goal"
+     },
+     "request": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Request"
+     },
+     "result": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Result"
+     },
+     "narrative": {
+      "type": "string",
+      "title": "Narrative"
+     },
+     "gates": {
+      "items": {
+       "$ref": "#/components/schemas/GateResult"
+      },
+      "type": "array",
+      "title": "Gates"
+     },
+     "source": {
+      "type": "string",
+      "enum": [
+       "live",
+       "replay",
+       "fallback",
+       "deterministic"
+      ],
+      "title": "Source",
+      "default": "deterministic"
+     },
+     "provider": {
+      "type": "string",
+      "title": "Provider",
+      "default": ""
+     },
+     "model": {
+      "type": "string",
+      "title": "Model",
+      "default": ""
+     },
+     "llm_calls": {
+      "type": "integer",
+      "title": "Llm Calls",
+      "default": 0
+     },
+     "parse_notes": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Parse Notes"
+     },
+     "error": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Error"
+     }
+    },
+    "type": "object",
+    "required": [
+     "goal",
+     "request",
+     "result",
+     "narrative",
+     "gates",
+     "source",
+     "provider",
+     "model",
+     "llm_calls",
+     "parse_notes",
+     "error"
+    ],
+    "title": "ScenarioAgentAnswer"
+   },
+   "ScenarioGoal": {
+    "properties": {
+     "goal": {
+      "type": "string",
+      "maxLength": 500,
+      "minLength": 3,
+      "title": "Goal"
+     }
+    },
+    "type": "object",
+    "required": [
+     "goal"
+    ],
+    "title": "ScenarioGoal"
+   },
+   "ScenarioMode": {
+    "type": "string",
+    "enum": [
+     "reallocate_brand",
+     "portfolio",
+     "goal_seek",
+     "sizing",
+     "cut",
+     "what_if"
+    ],
+    "title": "ScenarioMode"
+   },
+   "ScenarioRequest-Input": {
+    "properties": {
+     "mode": {
+      "$ref": "#/components/schemas/ScenarioMode",
+      "default": "reallocate_brand"
+     },
+     "brands": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Brands",
+      "description": "Empty = all brands with spend in the plan quarter"
+     },
+     "lower": {
+      "type": "number",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Lower",
+      "description": "Per-channel lower bound, x last year's quarter spend",
+      "default": 0.7
+     },
+     "upper": {
+      "type": "number",
+      "maximum": 3.0,
+      "minimum": 1.0,
+      "title": "Upper",
+      "description": "Per-channel upper bound, x last year's quarter spend",
+      "default": 1.3
+     },
+     "enforce_weekly_cap": {
+      "type": "boolean",
+      "title": "Enforce Weekly Cap",
+      "default": true
+     },
+     "allow_pot_moves": {
+      "type": "boolean",
+      "title": "Allow Pot Moves",
+      "default": false
+     },
+     "include_weak": {
+      "type": "boolean",
+      "title": "Include Weak",
+      "default": false
+     },
+     "budget_change_pct": {
+      "type": "number",
+      "maximum": 100.0,
+      "minimum": -60.0,
+      "title": "Budget Change Pct",
+      "description": "Portfolio: change in total budget, %",
+      "default": 0.0
+     },
+     "cut_pct": {
+      "type": "number",
+      "maximum": 60.0,
+      "minimum": 0.0,
+      "title": "Cut Pct",
+      "default": 10.0
+     },
+     "target_growth_pct": {
+      "type": "number",
+      "maximum": 100.0,
+      "minimum": -50.0,
+      "title": "Target Growth Pct",
+      "description": "Goal-seek: brand revenue growth vs last year's quarter",
+      "default": 1.0
+     },
+     "target_kind": {
+      "type": "string",
+      "enum": [
+       "expected",
+       "probability"
+      ],
+      "title": "Target Kind",
+      "default": "expected"
+     },
+     "target_probability": {
+      "type": "number",
+      "maximum": 0.99,
+      "minimum": 0.5,
+      "title": "Target Probability",
+      "default": 0.8
+     },
+     "hurdle": {
+      "type": "number",
+      "maximum": 3.0,
+      "minimum": 0.5,
+      "title": "Hurdle",
+      "description": "Sizing: stop where marginal profit return falls to this",
+      "default": 1.0
+     },
+     "risk": {
+      "type": "string",
+      "enum": [
+       "neutral",
+       "cvar"
+      ],
+      "title": "Risk",
+      "default": "neutral"
+     },
+     "risk_lambda": {
+      "type": "number",
+      "maximum": 5.0,
+      "minimum": 0.0,
+      "title": "Risk Lambda",
+      "default": 0.5
+     },
+     "multipliers": {
+      "additionalProperties": {
+       "type": "number"
+      },
+      "type": "object",
+      "title": "Multipliers",
+      "description": "What-if: channel key -> multiplier"
+     },
+     "starts": {
+      "type": "integer",
+      "maximum": 12.0,
+      "minimum": 1.0,
+      "title": "Starts",
+      "default": 4
+     },
+     "name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     }
+    },
+    "type": "object",
+    "title": "ScenarioRequest"
+   },
+   "ScenarioRequest-Output": {
+    "properties": {
+     "mode": {
+      "$ref": "#/components/schemas/ScenarioMode",
+      "default": "reallocate_brand"
+     },
+     "brands": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Brands",
+      "description": "Empty = all brands with spend in the plan quarter"
+     },
+     "lower": {
+      "type": "number",
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Lower",
+      "description": "Per-channel lower bound, x last year's quarter spend",
+      "default": 0.7
+     },
+     "upper": {
+      "type": "number",
+      "maximum": 3.0,
+      "minimum": 1.0,
+      "title": "Upper",
+      "description": "Per-channel upper bound, x last year's quarter spend",
+      "default": 1.3
+     },
+     "enforce_weekly_cap": {
+      "type": "boolean",
+      "title": "Enforce Weekly Cap",
+      "default": true
+     },
+     "allow_pot_moves": {
+      "type": "boolean",
+      "title": "Allow Pot Moves",
+      "default": false
+     },
+     "include_weak": {
+      "type": "boolean",
+      "title": "Include Weak",
+      "default": false
+     },
+     "budget_change_pct": {
+      "type": "number",
+      "maximum": 100.0,
+      "minimum": -60.0,
+      "title": "Budget Change Pct",
+      "description": "Portfolio: change in total budget, %",
+      "default": 0.0
+     },
+     "cut_pct": {
+      "type": "number",
+      "maximum": 60.0,
+      "minimum": 0.0,
+      "title": "Cut Pct",
+      "default": 10.0
+     },
+     "target_growth_pct": {
+      "type": "number",
+      "maximum": 100.0,
+      "minimum": -50.0,
+      "title": "Target Growth Pct",
+      "description": "Goal-seek: brand revenue growth vs last year's quarter",
+      "default": 1.0
+     },
+     "target_kind": {
+      "type": "string",
+      "enum": [
+       "expected",
+       "probability"
+      ],
+      "title": "Target Kind",
+      "default": "expected"
+     },
+     "target_probability": {
+      "type": "number",
+      "maximum": 0.99,
+      "minimum": 0.5,
+      "title": "Target Probability",
+      "default": 0.8
+     },
+     "hurdle": {
+      "type": "number",
+      "maximum": 3.0,
+      "minimum": 0.5,
+      "title": "Hurdle",
+      "description": "Sizing: stop where marginal profit return falls to this",
+      "default": 1.0
+     },
+     "risk": {
+      "type": "string",
+      "enum": [
+       "neutral",
+       "cvar"
+      ],
+      "title": "Risk",
+      "default": "neutral"
+     },
+     "risk_lambda": {
+      "type": "number",
+      "maximum": 5.0,
+      "minimum": 0.0,
+      "title": "Risk Lambda",
+      "default": 0.5
+     },
+     "multipliers": {
+      "additionalProperties": {
+       "type": "number"
+      },
+      "type": "object",
+      "title": "Multipliers",
+      "description": "What-if: channel key -> multiplier"
+     },
+     "starts": {
+      "type": "integer",
+      "maximum": 12.0,
+      "minimum": 1.0,
+      "title": "Starts",
+      "default": 4
+     },
+     "name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     }
+    },
+    "type": "object",
+    "required": [
+     "mode",
+     "brands",
+     "lower",
+     "upper",
+     "enforce_weekly_cap",
+     "allow_pot_moves",
+     "include_weak",
+     "budget_change_pct",
+     "cut_pct",
+     "target_growth_pct",
+     "target_kind",
+     "target_probability",
+     "hurdle",
+     "risk",
+     "risk_lambda",
+     "multipliers",
+     "starts",
+     "name"
+    ],
+    "title": "ScenarioRequest"
+   },
+   "ScenarioResult": {
+    "properties": {
+     "scenario_id": {
+      "type": "string",
+      "title": "Scenario Id"
+     },
+     "run_id": {
+      "type": "string",
+      "title": "Run Id"
+     },
+     "model_id": {
+      "type": "string",
+      "title": "Model Id"
+     },
+     "created_at": {
+      "type": "string",
+      "title": "Created At"
+     },
+     "request": {
+      "$ref": "#/components/schemas/ScenarioRequest-Output"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "optimal",
+       "infeasible",
+       "evaluated"
+      ],
+      "title": "Status"
+     },
+     "headline": {
+      "type": "string",
+      "title": "Headline"
+     },
+     "basis": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Basis"
+     },
+     "allocation": {
+      "items": {
+       "$ref": "#/components/schemas/AllocationRow"
+      },
+      "type": "array",
+      "title": "Allocation"
+     },
+     "totals": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Totals"
+     },
+     "outcome": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Outcome"
+     },
+     "checks": {
+      "items": {
+       "$ref": "#/components/schemas/Check"
+      },
+      "type": "array",
+      "title": "Checks"
+     },
+     "warnings": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Warnings"
+     },
+     "binding": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Binding"
+     },
+     "relaxations": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Relaxations"
+     },
+     "runtime_s": {
+      "type": "number",
+      "title": "Runtime S",
+      "default": 0.0
+     },
+     "saved": {
+      "type": "boolean",
+      "title": "Saved",
+      "default": false
+     },
+     "source": {
+      "type": "string",
+      "title": "Source",
+      "default": "deterministic"
+     },
+     "narrative": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Narrative"
+     }
+    },
+    "type": "object",
+    "required": [
+     "scenario_id",
+     "run_id",
+     "model_id",
+     "created_at",
+     "request",
+     "status",
+     "headline",
+     "basis",
+     "allocation",
+     "totals",
+     "outcome",
+     "checks",
+     "warnings",
+     "binding",
+     "relaxations",
+     "runtime_s",
+     "saved",
+     "source",
+     "narrative"
+    ],
+    "title": "ScenarioResult"
+   },
+   "ScoreRow": {
+    "properties": {
+     "check": {
+      "type": "string",
+      "title": "Check"
+     },
+     "value": {
+      "type": "string",
+      "title": "Value"
+     },
+     "threshold": {
+      "type": "string",
+      "title": "Threshold"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "pass",
+       "warn",
+       "fail",
+       "info"
+      ],
+      "title": "Status"
+     },
+     "note": {
+      "type": "string",
+      "title": "Note",
+      "default": ""
+     }
+    },
+    "type": "object",
+    "required": [
+     "check",
+     "value",
+     "threshold",
+     "status",
+     "note"
+    ],
+    "title": "ScoreRow"
+   },
    "Severity": {
     "type": "string",
     "enum": [
@@ -2573,6 +5418,26 @@
     ],
     "title": "TableSummary"
    },
+   "TemplateRequest": {
+    "properties": {
+     "template_id": {
+      "type": "string",
+      "title": "Template Id"
+     },
+     "params": {
+      "additionalProperties": {
+       "type": "string"
+      },
+      "type": "object",
+      "title": "Params"
+     }
+    },
+    "type": "object",
+    "required": [
+     "template_id"
+    ],
+    "title": "TemplateRequest"
+   },
    "Tier": {
     "type": "integer",
     "enum": [
@@ -2582,6 +5447,43 @@
     ],
     "title": "Tier",
     "description": "Action risk tier. Gates are about *meaning*, not undo (raw data is immutable)."
+   },
+   "ToolCallRecord": {
+    "properties": {
+     "tool": {
+      "type": "string",
+      "title": "Tool"
+     },
+     "args": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Args"
+     },
+     "output": {
+      "additionalProperties": true,
+      "type": "object",
+      "title": "Output"
+     },
+     "error": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Error"
+     }
+    },
+    "type": "object",
+    "required": [
+     "tool",
+     "args",
+     "output",
+     "error"
+    ],
+    "title": "ToolCallRecord"
    },
    "ValidationError": {
     "properties": {
@@ -2622,6 +5524,14 @@
      "type"
     ],
     "title": "ValidationError"
+   },
+   "Variant": {
+    "type": "string",
+    "enum": [
+     "champion",
+     "fallback"
+    ],
+    "title": "Variant"
    }
   }
  }

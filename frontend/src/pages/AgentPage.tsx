@@ -3,7 +3,8 @@ import { useEffect, useRef } from "react";
 import { Link, useParams } from "react-router-dom";
 import { keys, useAgentRuns, useHealth, useRunAction } from "../api/hooks";
 import type { AgentRun } from "../api/types";
-import { Badge, Card, Empty, ErrorNotice, Loading, PageHead, SourceBadge, Spinner, useNotifyError } from "../components/ui";
+import { Badge, Card, Empty, ErrorNotice, Loading, SourceBadge, Spinner, useNotifyError } from "../components/ui";
+import { AgentStrip, AgentTitle } from "../components/Charts";
 
 const STATUS_TONE = { running: "info", completed: "ok", escalated: "warn", failed: "bad" } as const;
 
@@ -51,11 +52,14 @@ export function AgentPage() {
 
   return (
     <>
-      <PageHead title="Data Agent"
-        subtitle="Observe, plan, act, verify. The agent chooses among the validators' own fix options; Tier 1 fixes run with proof, Tier 2 go to you. Every step is labelled with where it came from."
-        actions={<button className="btn btn-accent" disabled={running || act.startAgent.isPending} onClick={() => act.startAgent.mutate("data_agent", { onError })}>
+      <div className="row" style={{ justifyContent: "space-between", alignItems: "flex-start" }}>
+        <AgentTitle name="Data Agent" role="From messy brand files to a model-ready panel: observe, plan, act, verify." />
+        <button className="btn btn-accent" disabled={running || act.startAgent.isPending} onClick={() => act.startAgent.mutate("data_agent", { onError })}>
           {running ? <><Spinner /> Running</> : latest ? "Run again" : "Start Data Agent"}
-        </button>} />
+        </button>
+      </div>
+      <AgentStrip steps={[{ label: "Profile files", kind: "det" }, { label: "Validators find issues", kind: "det" }, { label: "LLM picks among the fix options", kind: "llm" },
+        { label: "Tier 1: apply with proof", kind: "det" }, { label: "Tier 2: you approve", kind: "human" }, { label: "Re-validate", kind: "det" }, { label: "Model-ready panel", kind: "det" }]} />
       <div className="notice notice-info" style={{ marginBottom: 16 }}>
         {health.data?.llm.available
           ? <>Planning uses <strong>{health.data.llm.provider}</strong> live. If it fails, the agent falls back to deterministic defaults and says so in the transcript.</>

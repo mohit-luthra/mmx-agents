@@ -3,7 +3,7 @@ from mmx.llm.providers import PROVIDERS, openai_compatible_chat
 
 class Groq:
     name = "groq"
-    default_model = "llama-3.3-70b-versatile"
+    default_model = "openai/gpt-oss-120b"  # check console limits; override with MMX_LLM_MODEL
 
     def configured(self, s):
         return bool(s.groq_api_key)

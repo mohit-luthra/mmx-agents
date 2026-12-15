@@ -2,7 +2,7 @@
 .env
 backend/.env
 backend/data/
-data/
+/data/
 *.secret
 
 # python
@@ -22,3 +22,9 @@ frontend/dist/
 .idea/
 .DS_Store
 Thumbs.db
+
+# build info
+frontend/*.tsbuildinfo
+
+# working notes (not part of the product)
+internal/

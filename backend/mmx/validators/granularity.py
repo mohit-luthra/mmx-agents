@@ -22,7 +22,7 @@ class Granularity:
                             self.key, f"Monthly data: {brand} / {media}",
                             f"{media} for brand {brand} arrives as {len(g)} monthly totals. Splitting into weeks invents a flighting pattern, so it needs approval.",
                             Severity.WARN, {"file": name, "brand": str(brand), "media": str(media)},
-                            [fix("DISAGGREGATE_MONTHLY", Tier.MEANING, "Split each month equally across its weeks (flagged as an assumption).",
+                            [fix("DISAGGREGATE_MONTHLY", Tier.MEANING, "Split each month across its weeks by calendar days (flagged as an assumption).",
                                  file=name, brand=str(brand), media=str(media), method="equal_split")],
                             {"months": int(len(g))}, int(len(g)),
                         ))

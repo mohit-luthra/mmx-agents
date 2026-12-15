@@ -2,8 +2,12 @@ import { NavLink, Outlet, useParams } from "react-router-dom";
 import { useHealth, useRun } from "../api/hooks";
 import { Badge, ErrorBoundary, Toasts } from "./ui";
 
+let lastRunId: string | undefined; // keeps the run's navigation visible on run-independent pages (Methodology, Settings)
+
 export function Layout() {
-  const { runId } = useParams();
+  const params = useParams();
+  if (params.runId) lastRunId = params.runId;
+  const runId = params.runId ?? lastRunId;
   const run = useRun(runId);
   const health = useHealth();
   const r = run.data;
@@ -22,24 +26,29 @@ export function Layout() {
           <NavLink to="/" end>Runs</NavLink>
           {runId && (
             <>
-              <div className="nav-label">Data preparation</div>
               <NavLink to={base} end>Overview</NavLink>
+              <div className="nav-label">1 · Prepare the data</div>
+              <NavLink to={`${base}/agent`}>Data Agent <Mark /></NavLink>
               <NavLink to={`${base}/issues`}>Data quality {issues > 0 && <span className="count">{issues}</span>}</NavLink>
-              <NavLink to={`${base}/agent`}>Data Agent</NavLink>
               <NavLink to={`${base}/approvals`}>Approvals {pending > 0 && <span className="count">{pending}</span>}</NavLink>
               <NavLink to={`${base}/data`}>Data browser</NavLink>
               <NavLink to={`${base}/panel`}>Model-ready panel</NavLink>
               <NavLink to={`${base}/audit`}>Recipe and audit</NavLink>
               {r?.kind === "synthetic" && <NavLink to={`${base}/evaluation`}>Evaluation</NavLink>}
-              <div className="nav-label">Modelling · next release</div>
-              <a className="disabled">Model</a>
-              <a className="disabled">Results and ROI</a>
-              <a className="disabled">Scenarios</a>
+              <div className="nav-label">2 · Build the model</div>
+              <NavLink to={`${base}/model`}>Model and Model Agent <Mark /></NavLink>
+              <div className="nav-label">3 · Read the results</div>
+              <NavLink to={`${base}/results`}>Results and ROI</NavLink>
+              <NavLink to={`${base}/insights`}>Insights <Mark /></NavLink>
+              <div className="nav-label">4 · Plan the budget</div>
+              <NavLink to={`${base}/scenarios`}>Scenario planner <Mark /></NavLink>
             </>
           )}
-          <div className="nav-label">System</div>
+          <div className="nav-label">Reference and system</div>
+          <NavLink to="/methodology">Methodology</NavLink>
           <NavLink to="/settings">Settings</NavLink>
         </nav>
+        {runId && <div className="nav-key"><span className="agent-mark" /> agent-assisted step</div>}
         <div className="sidebar-foot">v{health.data?.version ?? "–"} · {health.isError ? "backend offline" : "backend online"}</div>
       </aside>
       <div className="main">
@@ -60,4 +69,9 @@ export function Layout() {
       <Toasts />
     </div>
   );
+}
+
+/** Quiet marker for steps where an agent assists; the legend sits at the foot of the sidebar. */
+function Mark() {
+  return <span className="agent-mark" title="Agent-assisted step" aria-label="agent-assisted" />;
 }

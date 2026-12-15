@@ -58,3 +58,68 @@ Every event carries a source badge: `live` (LLM), `replay`, `fallback`, `determi
 ## Error model
 
 Every failure is an `AppError(code, message, fix, detail)` → JSON with the right HTTP status. The frontend's `request()` converts network failures and timeouts to the same shape; pages render an `ErrorNotice`; each page sits inside an `ErrorBoundary`.
+
+## Model layer
+
+```
+panel/*.csv (three fact tables)
+   → model/data.py       arrays at their own grain; frozen channel weights; out-of-window spend reported
+   → model/jobs.py       separate process (spawn) + watchdog timeout; status.json per phase; sampling heartbeat
+                         (draws done, divergences, last new draw) -> the API flags a stalled fit; Stop endpoint
+       → engines/pymc_hier.py   build PyMC graph → nutpie (numba) → posterior
+       → posterior.py           numpy mean structure, exact mixture expectation
+       → roi.py                 ROAS / profit / mROAS / curves / recovery
+       → scorecard.py           locked checks; certifies only full fits
+   → data/runs/<id>/models/<model_id>/  spec.json, status.json, draws.npz, results.json
+   → model/service.py    list, get (provenance + data-match flag), results, activate
+```
+
+| Invariant | Where |
+|---|---|
+| National media ROAS only at brand level; cells get contribution share | `roi.compute` |
+| Revenue = net realised price × incremental volume | `roi.compute` |
+| Expected sales use the exact two-component mixture expectation | `math.mixture_mean_factor`, tested against Monte Carlo |
+| A quick fit can never certify ROI | `scorecard.certifies` |
+| A fit crash never takes down the API | `jobs.launch` (spawned process, watchdog) |
+| Every result names the model, data version and spec that produced it | `ModelVersion` provenance, Results header |
+
+## Decision layer and agents
+
+```
+active model (draws.npz + the exact ModelData it was fitted on)   <- model/artifacts.py refuses stale data
+   |-- model/shapley.py      grouped Shapley, revenue scale, exact reconciliation  -> decomposition.json (+ draws)
+   |-- model/outputs.py      cached derived outputs (decomposition, ROI draws for P(X > Y))
+   |-- scenario/simulator.py next quarter at last year's drivers; multiplier grids per channel (fast, every draw)
+   |-- scenario/optimizer.py SLSQP multi-start on expected profit; goal-seek (expected / probability); checks
+   |-- model/calibration.py  lift study -> estimand/overlap checks -> prior -> Tier 2 approval -> refit
+   |-- model/diagnose.py     one-change candidates + advisories (collinearity, prior-dominated)
+   |-- model/series.py       weekly actual vs predicted vs base (no media), holdout weeks marked
+   |-- model/bridge.py       revenue bridge between two periods from Shapley draws (reconciles exactly)
+   |-- model/promo.py        promotion / discount ROI: promo contribution vs discount cost
+   '-- model/exports.py      results_bundle, model_card, dataset_manifest, scenarios, audit_log; change log (every spec difference); reconciliation
+```
+
+| Agent | Tools (stage) | Deterministic gate | Human gate |
+|---|---|---|---|
+| Data Agent | validate, apply Tier 1, propose Tier 2, build panel (data) | validator suite | Tier 2 fixes |
+| Model Agent | diagnose_model, start_experiment, compare_models (model) | locked scorecard | champion choice, calibration priors |
+| Insights Agent | roi_table, compare_channels, profitability, saturation, contribution_change, contributions, model_status, promo_roi, run_context, explain_concept (insights) | numeric grounding, claim-type verifier, rule/threshold, media-type and wording checks, knowledge citations | none (read-only) |
+| Scenario Agent | the optimizer via a validated ScenarioRequest | optimizer checks + numeric grounding | saving a scenario |
+
+Every agent works with the LLM off: Data and Model agents use deterministic defaults, Insights becomes a question menu, the Scenario planner is a form.
+
+## Knowledge base and answer gates
+
+`backend/mmx/knowledge/methodology.md` is the single source of truth for concepts, formulas and how to operate the workbench.
+The Methodology page renders it; the Insights Agent's `explain_concept` tool retrieves sections by keyword scoring (the file
+is small and curated, so no vector store). Every answer passes deterministic gates before it is shown
+(`mmx/agents/verifier.py`):
+
+| Gate | Fails when |
+|---|---|
+| Numeric grounding | a number is not in that turn's tool output at the precision written (small integers exempt, except inside a probability or threshold) |
+| Claim type | a comparison lacks P(X > Y), "makes money" lacks P(profit return > 1), a "why" lacks a contribution change, a budget move lacks an optimizer result |
+| Rules and thresholds | a stated probability or rule (e.g. "P(...) = 1") is not in the tool output or the cited section; a media is given the wrong type; a change is written as a double negative |
+| Knowledge citations | a concept answer cites no section, or cites one that was not retrieved |
+
+On failure the agent regenerates once with the reasons; then it shows the tool table or the cited passage itself.

@@ -120,9 +120,11 @@ export function fmt(n: unknown, digits = 0): string {
 
 export function inr(n: unknown): string {
   if (typeof n !== "number" || !Number.isFinite(n)) return "–";
-  if (Math.abs(n) >= 1e7) return `₹${(n / 1e7).toFixed(2)} Cr`;
-  if (Math.abs(n) >= 1e5) return `₹${(n / 1e5).toFixed(2)} L`;
-  return `₹${fmt(n)}`;
+  const sign = n < 0 ? "−" : "";
+  const a = Math.abs(n);
+  if (a >= 1e7) return `${sign}₹${(a / 1e7).toFixed(2)} Cr`;
+  if (a >= 1e5) return `${sign}₹${(a / 1e5).toFixed(2)} L`;
+  return `${sign}₹${fmt(a)}`;
 }
 
 export function useNotifyError() {

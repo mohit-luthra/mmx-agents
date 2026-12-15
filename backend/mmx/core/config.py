@@ -49,6 +49,11 @@ class Settings(BaseSettings):
     secret_key: str = Field(default="", repr=False)  # empty = generated once into data/.secret
     default_user: str = "analyst"
 
+    # --- model fitting ---
+    fit_timeout_quick_s: int = 2700
+    fit_timeout_full_s: int = 10800
+    fit_stall_s: int = 900  # no new posterior draws for this long while the process is alive -> flagged as stalled
+
     # --- agents ---
     agent_max_iterations: int = 3
     agent_max_llm_calls: int = 12

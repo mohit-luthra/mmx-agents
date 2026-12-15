@@ -87,7 +87,7 @@ The app runs without any changes: the LLM is off and every agent decision is det
 python -m pytest
 ```
 
-Expected: `31 passed` (takes around 30 to 60 seconds).
+Expected: `51 passed` (two tests run small real model fits, so allow 3 to 6 minutes on the first run).
 
 ### 2.6 Start the backend
 
@@ -193,6 +193,25 @@ What the LLM receives is shown in **Recipe and audit > LLM calls**: issue summar
 
 ---
 
+## Part 5b. Fit the model
+
+1. Get a run to **Panel is model-ready** (Part 4, steps 2 to 7).
+2. Sidebar → **Model** → **Run live · quick**. The fit runs in a separate process; the table shows its phase.
+3. When it completes: **Make active**, then **Results and ROI**.
+
+Timing on a laptop: the first fit compiles the model (several minutes); after that a quick or validation fit takes about 12 to 20 minutes and a full fit about an hour. While sampling, the Model page shows draws done and divergences; a fit that stops drawing for 15 minutes is flagged as stalled and can be stopped. A harmless "PyTensor installed via pip / BLAS" warning may appear in the backend log.
+
+## Part 5c. Agents, scenarios and insights
+
+With an active model:
+
+1. **Model** page → **Model Agent** → *Start*: one change at a time, refit, kept only if the locked scorecard improves.
+2. **Model** page → **Calibration**: enter a lift study, *Check study*, approve the exact prior, *Refit*.
+3. **Results and ROI**: Shapley decomposition, platform reconciliation, recommended tests, change log, JSON downloads.
+4. **Scenario planner**: optimizer and goal-seek (works with the LLM off); the Scenario Agent box needs an LLM.
+5. **Insights**: free-text questions need an LLM; the question menu works without one. Concept questions ("what is ROI?") are answered from the Methodology and cite it.
+6. **Methodology** (sidebar): definitions, formulas, method logic and how to operate each page.
+
 ## Part 6. Command line (Manual mode)
 
 With the venv active, inside `backend`:
@@ -209,7 +228,7 @@ These call exactly the same functions as the UI and the agents.
 
 ---
 
-## Part 7. Save it to GitHub (first version)
+## Part 7. Save it to GitHub
 
 ### 7.1 Create an empty repository on GitHub
 
@@ -232,7 +251,7 @@ git status
 Check the `git status` list: it must **not** include `.env`, `.venv`, `node_modules` or `backend/data`. The `.gitignore` excludes them. If you see `.env`, stop and do not commit.
 
 ```powershell
-git commit -m "Release 1: data foundation, Data Agent, LLM gateway, workbench UI"
+git commit -m "MMX Agents: agent-assisted Media ROI workbench"
 git branch -M main
 git remote add origin https://github.com/YOUR-USERNAME/mmx-agents.git
 git push -u origin main
@@ -246,7 +265,7 @@ git remote set-url origin ssh://git@ssh.github.com:443/YOUR-USERNAME/mmx-agents.
 git push -u origin main
 ```
 
-Refresh the GitHub page: your files and README appear. Done: that is version 1.
+Refresh the GitHub page: your files and README appear.
 
 ### 7.3 Later changes
 
@@ -258,7 +277,7 @@ git push
 
 Tip: tag the version you demo, so you can always get back to it:
 ```powershell
-git tag v0.1.0
+git tag v1.0.0
 git push --tags
 ```
 

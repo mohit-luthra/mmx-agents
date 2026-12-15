@@ -38,6 +38,140 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/runs/{run_id}/calibrations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Calibrations */
+        get: operations["list_calibrations_api_runs__run_id__calibrations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/runs/{run_id}/calibrations/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check
+         * @description Calibration protocol: estimand check, overlap check, prior from the study's own interval.
+         */
+        post: operations["check_api_runs__run_id__calibrations_check_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/runs/{run_id}/calibrations/{proposal_id}/decide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Decide
+         * @description Tier 2: approve or reject the exact prior (bound to its parameter hash).
+         */
+        post: operations["decide_api_runs__run_id__calibrations__proposal_id__decide_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/runs/{run_id}/export/{name}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export
+         * @description results_bundle | model_card | dataset_manifest | scenarios | audit_log, as a downloadable JSON file.
+         */
+        get: operations["export_api_runs__run_id__export__name__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/runs/{run_id}/decomposition": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Decomposition
+         * @description Grouped Shapley contributions of the active model (computed once, then cached).
+         */
+        get: operations["decomposition_api_runs__run_id__decomposition_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/runs/{run_id}/change-log": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Change Log */
+        get: operations["change_log_api_runs__run_id__change_log_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/runs/{run_id}/advisories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Model Advisories
+         * @description Findings a refit cannot fix (collinear flighting, prior-dominated channels) and the test that would.
+         */
+        get: operations["model_advisories_api_runs__run_id__advisories_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/health": {
         parameters: {
             query?: never;
@@ -49,6 +183,120 @@ export interface paths {
         get: operations["health_api_health_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/runs/{run_id}/insights/ask": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask
+         * @description Free-text question: route -> read-only tools -> compose -> numeric grounding + claim-type gates.
+         */
+        post: operations["ask_api_runs__run_id__insights_ask_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/runs/{run_id}/insights/menu": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Menu
+         * @description Question menu (works with the LLM off): fixed templates over the same tools.
+         */
+        get: operations["menu_api_runs__run_id__insights_menu_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/runs/{run_id}/insights/template": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Template */
+        post: operations["template_api_runs__run_id__insights_template_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/runs/{run_id}/insights/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** History */
+        get: operations["history_api_runs__run_id__insights_history_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/runs/{run_id}/insights/reconcile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reconcile
+         * @description Platform-reported ROAS vs MMM incremental ROAS, with the reasons they differ.
+         */
+        post: operations["reconcile_api_runs__run_id__insights_reconcile_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/runs/{run_id}/scenario-agent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Scenario Agent
+         * @description Plain-language goal -> typed request -> deterministic optimizer -> grounded narrative.
+         */
+        post: operations["scenario_agent_api_runs__run_id__scenario_agent_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -137,6 +385,81 @@ export interface paths {
         get: operations["registries_api_meta_registries_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/runs/{run_id}/models": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Models */
+        get: operations["list_models_api_runs__run_id__models_get"];
+        put?: never;
+        /**
+         * Start Fit
+         * @description Run live: starts a fit in a separate process and returns immediately (poll the version).
+         */
+        post: operations["start_fit_api_runs__run_id__models_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/runs/{run_id}/models/{model_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Model */
+        get: operations["get_model_api_runs__run_id__models__model_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/runs/{run_id}/models/{model_id}/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Results */
+        get: operations["results_api_runs__run_id__models__model_id__results_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/runs/{run_id}/models/{model_id}/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Activate
+         * @description Load a saved model: make it the one the Results views use.
+         */
+        post: operations["activate_api_runs__run_id__models__model_id__activate_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -438,6 +761,80 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/runs/{run_id}/scenarios/basis": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Basis
+         * @description Plan quarter, assumptions and every channel's last-year quarter spend (for the form and what-if).
+         */
+        get: operations["basis_api_runs__run_id__scenarios_basis_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/runs/{run_id}/scenarios/run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Run
+         * @description Run the optimizer / goal-seek / what-if deterministically (not saved until you save it).
+         */
+        post: operations["run_api_runs__run_id__scenarios_run_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/runs/{run_id}/scenarios": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Saved */
+        get: operations["list_saved_api_runs__run_id__scenarios_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/runs/{run_id}/scenarios/{scenario_id}/save": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Save */
+        post: operations["save_api_runs__run_id__scenarios__scenario_id__save_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -499,6 +896,52 @@ export interface components {
          * @enum {string}
          */
         AgentRunStatus: "running" | "completed" | "escalated" | "failed";
+        /** AllocationRow */
+        AllocationRow: {
+            /** Key */
+            key: string;
+            /** Brand */
+            brand: string;
+            /** Media */
+            media: string;
+            /** Pot */
+            pot: string;
+            /** Current Spend */
+            current_spend: number;
+            /** New Spend */
+            new_spend: number;
+            /** Change Pct */
+            change_pct: number;
+            /** Multiplier */
+            multiplier: number;
+            /** Lower */
+            lower: number;
+            /** Upper */
+            upper: number;
+            /** At Bound */
+            at_bound: string | null;
+            /**
+             * Optimised
+             * @default true
+             */
+            optimised: boolean;
+            /** Excluded Reason */
+            excluded_reason: string | null;
+            /** Mroas New */
+            mroas_new: number | null;
+            /** Marginal Profit New */
+            marginal_profit_new: number | null;
+            /**
+             * Beyond History
+             * @default false
+             */
+            beyond_history: boolean;
+            /**
+             * Weakly Supported
+             * @default false
+             */
+            weakly_supported: boolean;
+        };
         /** ApproveResponse */
         ApproveResponse: {
             proposal: components["schemas"]["Proposal"];
@@ -510,6 +953,66 @@ export interface components {
             files: string[];
             /** Name */
             name?: string | null;
+        };
+        /** CalibrationProposal */
+        CalibrationProposal: {
+            /** Proposal Id */
+            proposal_id: string;
+            study: components["schemas"]["LiftStudy-Output"];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "needs_info" | "declined" | "pending" | "approved" | "rejected";
+            /** Steps */
+            steps: components["schemas"]["CalibrationStep"][];
+            /** Prior */
+            prior: {
+                [key: string]: unknown;
+            } | null;
+            /** Current Model */
+            current_model: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Param Hash
+             * @default
+             */
+            param_hash: string;
+            /** Created At */
+            created_at: string;
+            /** Decided By */
+            decided_by: string | null;
+            /** Decided At */
+            decided_at: string | null;
+            /** Token */
+            token: string | null;
+            /** Used By Models */
+            used_by_models: string[];
+        };
+        /** CalibrationStep */
+        CalibrationStep: {
+            /** Step */
+            step: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pass" | "warn" | "fail" | "info";
+            /** Detail */
+            detail: string;
+        };
+        /** Check */
+        Check: {
+            /** Name */
+            name: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pass" | "warn" | "fail" | "info";
+            /** Detail */
+            detail: string;
         };
         /** ColumnProfile */
         ColumnProfile: {
@@ -542,6 +1045,18 @@ export interface components {
             sales_channels: string[];
             /** Media */
             media: string[];
+        };
+        /** Decision */
+        Decision: {
+            /** Approve */
+            approve: boolean;
+            /**
+             * User
+             * @default analyst
+             */
+            user: string;
+            /** Param Hash */
+            param_hash: string;
         };
         /** DecisionRequest */
         DecisionRequest: {
@@ -602,6 +1117,40 @@ export interface components {
          * @enum {string}
          */
         FileRole: "sales" | "national_media" | "retail_media" | "trade" | "tracker" | "lift_studies" | "margins" | "unknown";
+        /**
+         * FitMode
+         * @enum {string}
+         */
+        FitMode: "quick" | "full" | "validation";
+        /** FitRequest */
+        FitRequest: {
+            /** @default quick */
+            mode: components["schemas"]["FitMode"];
+            /** @default champion */
+            variant: components["schemas"]["Variant"];
+            /**
+             * Seed
+             * @default 1
+             */
+            seed: number;
+            /** Fourier Order */
+            fourier_order?: number | null;
+            /** Target Accept */
+            target_accept?: number | null;
+            /** Tune */
+            tune?: number | null;
+            /** Calibration Ids */
+            calibration_ids?: string[];
+            /** Change */
+            change?: string | null;
+            /** Parent Model */
+            parent_model?: string | null;
+            /**
+             * Started By
+             * @default human
+             */
+            started_by: string;
+        };
         /** FixCandidate */
         FixCandidate: {
             /** Fix Code */
@@ -613,6 +1162,15 @@ export interface components {
             tier: components["schemas"]["Tier"];
             /** Rationale */
             rationale: string;
+        };
+        /** GateResult */
+        GateResult: {
+            /** Name */
+            name: string;
+            /** Passed */
+            passed: boolean;
+            /** Detail */
+            detail: string;
         };
         /** GatewayStatus */
         GatewayStatus: {
@@ -639,6 +1197,66 @@ export interface components {
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** InsightAnswer */
+        InsightAnswer: {
+            /** Question */
+            question: string;
+            /** Intent */
+            intent: string;
+            /** Answer */
+            answer: string;
+            /** Tool Calls */
+            tool_calls: components["schemas"]["ToolCallRecord"][];
+            /** Gates */
+            gates: components["schemas"]["GateResult"][];
+            /** Claim Types */
+            claim_types: string[];
+            /**
+             * Source
+             * @default deterministic
+             * @enum {string}
+             */
+            source: "live" | "replay" | "fallback" | "deterministic";
+            /**
+             * Provider
+             * @default
+             */
+            provider: string;
+            /**
+             * Model
+             * @default
+             */
+            model: string;
+            /**
+             * Llm Calls
+             * @default 0
+             */
+            llm_calls: number;
+            /**
+             * Latency Ms
+             * @default 0
+             */
+            latency_ms: number;
+            /**
+             * Regenerated
+             * @default false
+             */
+            regenerated: boolean;
+            /**
+             * Fell Back To Table
+             * @default false
+             */
+            fell_back_to_table: boolean;
+            /** Scenario */
+            scenario: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Created At
+             * @default
+             */
+            created_at: string;
         };
         /** Issue */
         Issue: {
@@ -721,6 +1339,240 @@ export interface components {
             tokens_out: number | null;
             /** Error */
             error: string | null;
+        };
+        /** LiftStudy */
+        "LiftStudy-Input": {
+            /**
+             * Key
+             * @description Channel key, e.g. B:YOUTUBE
+             */
+            key: string;
+            /**
+             * Estimand
+             * @default incremental_roas
+             * @enum {string}
+             */
+            estimand: "incremental_roas" | "pct_sales_lift" | "brand_awareness";
+            /** Estimate */
+            estimate: number;
+            /** Ci Low */
+            ci_low?: number | null;
+            /** Ci High */
+            ci_high?: number | null;
+            /**
+             * Ci Level
+             * @default 0.9
+             */
+            ci_level: number;
+            /** Start */
+            start?: string | null;
+            /** End */
+            end?: string | null;
+            /**
+             * Test Spend Inr
+             * @description Needed for a % sales lift; defaults to the channel's spend in the window
+             */
+            test_spend_inr?: number | null;
+            /**
+             * Source
+             * @default
+             */
+            source: string;
+        };
+        /** LiftStudy */
+        "LiftStudy-Output": {
+            /**
+             * Key
+             * @description Channel key, e.g. B:YOUTUBE
+             */
+            key: string;
+            /**
+             * Estimand
+             * @default incremental_roas
+             * @enum {string}
+             */
+            estimand: "incremental_roas" | "pct_sales_lift" | "brand_awareness";
+            /** Estimate */
+            estimate: number;
+            /** Ci Low */
+            ci_low: number | null;
+            /** Ci High */
+            ci_high: number | null;
+            /**
+             * Ci Level
+             * @default 0.9
+             */
+            ci_level: number;
+            /** Start */
+            start: string | null;
+            /** End */
+            end: string | null;
+            /**
+             * Test Spend Inr
+             * @description Needed for a % sales lift; defaults to the channel's spend in the window
+             */
+            test_spend_inr: number | null;
+            /**
+             * Source
+             * @default
+             */
+            source: string;
+        };
+        /** ModelResults */
+        ModelResults: {
+            /** Model Id */
+            model_id: string;
+            /** Roi */
+            roi: {
+                [key: string]: unknown;
+            }[];
+            /** Curves */
+            curves: {
+                [key: string]: unknown;
+            }[];
+            /** Brands */
+            brands: {
+                [key: string]: unknown;
+            }[];
+            /** Recovery */
+            recovery: {
+                [key: string]: unknown;
+            }[] | null;
+            /** Recovery Mode */
+            recovery_mode: string | null;
+        };
+        /** ModelSpec */
+        ModelSpec: {
+            /**
+             * Engine
+             * @default pymc_hier
+             */
+            engine: string;
+            /** @default quick */
+            mode: components["schemas"]["FitMode"];
+            /** @default champion */
+            variant: components["schemas"]["Variant"];
+            /**
+             * Chains
+             * @default 2
+             */
+            chains: number;
+            /**
+             * Tune
+             * @default 250
+             */
+            tune: number;
+            /**
+             * Draws
+             * @default 250
+             */
+            draws: number;
+            /**
+             * Seed
+             * @default 1
+             */
+            seed: number;
+            /**
+             * Holdout Weeks
+             * @default 0
+             */
+            holdout_weeks: number;
+            /**
+             * Fourier Order
+             * @default 2
+             */
+            fourier_order: number;
+            /**
+             * Target Accept
+             * @default 0.9
+             */
+            target_accept: number;
+            /** Parent Brands */
+            parent_brands: {
+                [key: string]: string;
+            };
+            /** Calibrations */
+            calibrations: {
+                [key: string]: unknown;
+            }[];
+            /** Change */
+            change: string | null;
+            /** Parent Model */
+            parent_model: string | null;
+            /**
+             * Started By
+             * @default human
+             */
+            started_by: string;
+        };
+        /** ModelVersion */
+        ModelVersion: {
+            /** Model Id */
+            model_id: string;
+            /** Run Id */
+            run_id: string;
+            spec: components["schemas"]["ModelSpec"];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "queued" | "running" | "completed" | "failed";
+            /**
+             * Phase
+             * @default
+             */
+            phase: string;
+            /** Created At */
+            created_at: string;
+            /** Finished At */
+            finished_at: string | null;
+            /**
+             * Elapsed S
+             * @default 0
+             */
+            elapsed_s: number;
+            /** Sampler S */
+            sampler_s: number | null;
+            /** Error */
+            error: string | null;
+            /**
+             * Dataset Version
+             * @default
+             */
+            dataset_version: string;
+            /**
+             * Spec Hash
+             * @default
+             */
+            spec_hash: string;
+            /**
+             * Data Fingerprint
+             * @default
+             */
+            data_fingerprint: string;
+            /** Library Versions */
+            library_versions: {
+                [key: string]: string;
+            };
+            /** Scorecard */
+            scorecard: components["schemas"]["ScoreRow"][];
+            /**
+             * Certified
+             * @default false
+             */
+            certified: boolean;
+            /** Notes */
+            notes: string[];
+            /**
+             * Is Active
+             * @default false
+             */
+            is_active: boolean;
+            /**
+             * Matches Current Data
+             * @default true
+             */
+            matches_current_data: boolean;
         };
         /** OptionRequest */
         OptionRequest: {
@@ -824,6 +1676,11 @@ export interface components {
             /** Is Fallback */
             is_fallback: boolean;
         };
+        /** Question */
+        Question: {
+            /** Question */
+            question: string;
+        };
         /**
          * RecipeStep
          * @description One replayable transformation of the working copy. Raw files are never touched.
@@ -850,6 +1707,13 @@ export interface components {
              * @default false
              */
             undone: boolean;
+        };
+        /** Reconcile */
+        Reconcile: {
+            /** Key */
+            key: string;
+            /** Platform Roas */
+            platform_roas: number;
         };
         /**
          * RunKind
@@ -915,6 +1779,334 @@ export interface components {
                 [key: string]: components["schemas"]["StageStatus"];
             };
         };
+        /** SaveRequest */
+        SaveRequest: {
+            /** Name */
+            name?: string | null;
+            /** Narrative */
+            narrative?: string | null;
+        };
+        /** ScenarioAgentAnswer */
+        ScenarioAgentAnswer: {
+            /** Goal */
+            goal: string;
+            /** Request */
+            request: {
+                [key: string]: unknown;
+            } | null;
+            /** Result */
+            result: {
+                [key: string]: unknown;
+            } | null;
+            /** Narrative */
+            narrative: string;
+            /** Gates */
+            gates: components["schemas"]["GateResult"][];
+            /**
+             * Source
+             * @default deterministic
+             * @enum {string}
+             */
+            source: "live" | "replay" | "fallback" | "deterministic";
+            /**
+             * Provider
+             * @default
+             */
+            provider: string;
+            /**
+             * Model
+             * @default
+             */
+            model: string;
+            /**
+             * Llm Calls
+             * @default 0
+             */
+            llm_calls: number;
+            /** Parse Notes */
+            parse_notes: string[];
+            /** Error */
+            error: string | null;
+        };
+        /** ScenarioGoal */
+        ScenarioGoal: {
+            /** Goal */
+            goal: string;
+        };
+        /**
+         * ScenarioMode
+         * @enum {string}
+         */
+        ScenarioMode: "reallocate_brand" | "portfolio" | "goal_seek" | "sizing" | "cut" | "what_if";
+        /** ScenarioRequest */
+        "ScenarioRequest-Input": {
+            /** @default reallocate_brand */
+            mode: components["schemas"]["ScenarioMode"];
+            /**
+             * Brands
+             * @description Empty = all brands with spend in the plan quarter
+             */
+            brands?: string[];
+            /**
+             * Lower
+             * @description Per-channel lower bound, x last year's quarter spend
+             * @default 0.7
+             */
+            lower: number;
+            /**
+             * Upper
+             * @description Per-channel upper bound, x last year's quarter spend
+             * @default 1.3
+             */
+            upper: number;
+            /**
+             * Enforce Weekly Cap
+             * @default true
+             */
+            enforce_weekly_cap: boolean;
+            /**
+             * Allow Pot Moves
+             * @default false
+             */
+            allow_pot_moves: boolean;
+            /**
+             * Include Weak
+             * @default false
+             */
+            include_weak: boolean;
+            /**
+             * Budget Change Pct
+             * @description Portfolio: change in total budget, %
+             * @default 0
+             */
+            budget_change_pct: number;
+            /**
+             * Cut Pct
+             * @default 10
+             */
+            cut_pct: number;
+            /**
+             * Target Growth Pct
+             * @description Goal-seek: brand revenue growth vs last year's quarter
+             * @default 1
+             */
+            target_growth_pct: number;
+            /**
+             * Target Kind
+             * @default expected
+             * @enum {string}
+             */
+            target_kind: "expected" | "probability";
+            /**
+             * Target Probability
+             * @default 0.8
+             */
+            target_probability: number;
+            /**
+             * Hurdle
+             * @description Sizing: stop where marginal profit return falls to this
+             * @default 1
+             */
+            hurdle: number;
+            /**
+             * Risk
+             * @default neutral
+             * @enum {string}
+             */
+            risk: "neutral" | "cvar";
+            /**
+             * Risk Lambda
+             * @default 0.5
+             */
+            risk_lambda: number;
+            /**
+             * Multipliers
+             * @description What-if: channel key -> multiplier
+             */
+            multipliers?: {
+                [key: string]: number;
+            };
+            /**
+             * Starts
+             * @default 4
+             */
+            starts: number;
+            /** Name */
+            name?: string | null;
+        };
+        /** ScenarioRequest */
+        "ScenarioRequest-Output": {
+            /** @default reallocate_brand */
+            mode: components["schemas"]["ScenarioMode"];
+            /**
+             * Brands
+             * @description Empty = all brands with spend in the plan quarter
+             */
+            brands: string[];
+            /**
+             * Lower
+             * @description Per-channel lower bound, x last year's quarter spend
+             * @default 0.7
+             */
+            lower: number;
+            /**
+             * Upper
+             * @description Per-channel upper bound, x last year's quarter spend
+             * @default 1.3
+             */
+            upper: number;
+            /**
+             * Enforce Weekly Cap
+             * @default true
+             */
+            enforce_weekly_cap: boolean;
+            /**
+             * Allow Pot Moves
+             * @default false
+             */
+            allow_pot_moves: boolean;
+            /**
+             * Include Weak
+             * @default false
+             */
+            include_weak: boolean;
+            /**
+             * Budget Change Pct
+             * @description Portfolio: change in total budget, %
+             * @default 0
+             */
+            budget_change_pct: number;
+            /**
+             * Cut Pct
+             * @default 10
+             */
+            cut_pct: number;
+            /**
+             * Target Growth Pct
+             * @description Goal-seek: brand revenue growth vs last year's quarter
+             * @default 1
+             */
+            target_growth_pct: number;
+            /**
+             * Target Kind
+             * @default expected
+             * @enum {string}
+             */
+            target_kind: "expected" | "probability";
+            /**
+             * Target Probability
+             * @default 0.8
+             */
+            target_probability: number;
+            /**
+             * Hurdle
+             * @description Sizing: stop where marginal profit return falls to this
+             * @default 1
+             */
+            hurdle: number;
+            /**
+             * Risk
+             * @default neutral
+             * @enum {string}
+             */
+            risk: "neutral" | "cvar";
+            /**
+             * Risk Lambda
+             * @default 0.5
+             */
+            risk_lambda: number;
+            /**
+             * Multipliers
+             * @description What-if: channel key -> multiplier
+             */
+            multipliers: {
+                [key: string]: number;
+            };
+            /**
+             * Starts
+             * @default 4
+             */
+            starts: number;
+            /** Name */
+            name: string | null;
+        };
+        /** ScenarioResult */
+        ScenarioResult: {
+            /** Scenario Id */
+            scenario_id: string;
+            /** Run Id */
+            run_id: string;
+            /** Model Id */
+            model_id: string;
+            /** Created At */
+            created_at: string;
+            request: components["schemas"]["ScenarioRequest-Output"];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "optimal" | "infeasible" | "evaluated";
+            /** Headline */
+            headline: string;
+            /** Basis */
+            basis: {
+                [key: string]: unknown;
+            };
+            /** Allocation */
+            allocation: components["schemas"]["AllocationRow"][];
+            /** Totals */
+            totals: {
+                [key: string]: unknown;
+            };
+            /** Outcome */
+            outcome: {
+                [key: string]: unknown;
+            };
+            /** Checks */
+            checks: components["schemas"]["Check"][];
+            /** Warnings */
+            warnings: string[];
+            /** Binding */
+            binding: string[];
+            /** Relaxations */
+            relaxations: string[];
+            /**
+             * Runtime S
+             * @default 0
+             */
+            runtime_s: number;
+            /**
+             * Saved
+             * @default false
+             */
+            saved: boolean;
+            /**
+             * Source
+             * @default deterministic
+             */
+            source: string;
+            /** Narrative */
+            narrative: string | null;
+        };
+        /** ScoreRow */
+        ScoreRow: {
+            /** Check */
+            check: string;
+            /** Value */
+            value: string;
+            /** Threshold */
+            threshold: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pass" | "warn" | "fail" | "info";
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+        };
         /**
          * Severity
          * @enum {string}
@@ -962,12 +2154,36 @@ export interface components {
             /** Columns */
             columns: string[];
         };
+        /** TemplateRequest */
+        TemplateRequest: {
+            /** Template Id */
+            template_id: string;
+            /** Params */
+            params?: {
+                [key: string]: string;
+            };
+        };
         /**
          * Tier
          * @description Action risk tier. Gates are about *meaning*, not undo (raw data is immutable).
          * @enum {integer}
          */
         Tier: 0 | 1 | 2;
+        /** ToolCallRecord */
+        ToolCallRecord: {
+            /** Tool */
+            tool: string;
+            /** Args */
+            args: {
+                [key: string]: unknown;
+            };
+            /** Output */
+            output: {
+                [key: string]: unknown;
+            };
+            /** Error */
+            error: string | null;
+        };
         /** ValidationError */
         ValidationError: {
             /** Location */
@@ -981,6 +2197,11 @@ export interface components {
             /** Context */
             ctx?: Record<string, never>;
         };
+        /**
+         * Variant
+         * @enum {string}
+         */
+        Variant: "champion" | "fallback";
     };
     responses: never;
     parameters: never;
@@ -1053,6 +2274,233 @@ export interface operations {
             };
         };
     };
+    list_calibrations_api_runs__run_id__calibrations_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalibrationProposal"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    check_api_runs__run_id__calibrations_check_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LiftStudy-Input"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalibrationProposal"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decide_api_runs__run_id__calibrations__proposal_id__decide_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+                proposal_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Decision"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalibrationProposal"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_api_runs__run_id__export__name__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+                name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decomposition_api_runs__run_id__decomposition_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_log_api_runs__run_id__change_log_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    model_advisories_api_runs__run_id__advisories_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     health_api_health_get: {
         parameters: {
             query?: never;
@@ -1071,6 +2519,208 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+        };
+    };
+    ask_api_runs__run_id__insights_ask_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Question"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InsightAnswer"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    menu_api_runs__run_id__insights_menu_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    template_api_runs__run_id__insights_template_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TemplateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InsightAnswer"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    history_api_runs__run_id__insights_history_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reconcile_api_runs__run_id__insights_reconcile_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Reconcile"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    scenario_agent_api_runs__run_id__scenario_agent_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScenarioGoal"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScenarioAgentAnswer"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -1186,6 +2836,168 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+        };
+    };
+    list_models_api_runs__run_id__models_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelVersion"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_fit_api_runs__run_id__models_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FitRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelVersion"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_model_api_runs__run_id__models__model_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+                model_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelVersion"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    results_api_runs__run_id__models__model_id__results_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+                model_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelResults"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    activate_api_runs__run_id__models__model_id__activate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+                model_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelVersion"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -1731,6 +3543,139 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    basis_api_runs__run_id__scenarios_basis_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    run_api_runs__run_id__scenarios_run_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScenarioRequest-Input"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScenarioResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_saved_api_runs__run_id__scenarios_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScenarioResult"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_api_runs__run_id__scenarios__scenario_id__save_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+                scenario_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScenarioResult"];
                 };
             };
             /** @description Validation Error */

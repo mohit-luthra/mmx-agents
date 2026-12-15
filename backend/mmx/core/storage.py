@@ -14,6 +14,7 @@ import hashlib
 import json
 import os
 import tempfile
+import time
 import threading
 from contextlib import contextmanager
 from datetime import datetime, timezone
@@ -36,13 +37,32 @@ def _lock_for(run_id: str) -> threading.RLock:
         return _locks.setdefault(run_id, threading.RLock())
 
 
+_RETRIES, _WAIT_S = 60, 0.05  # up to ~3 s
+
+
+def _retry(fn):
+    """Windows refuses to replace or open a file that another process has open at that instant
+    (the UI polls state and status files every few seconds). Retry briefly instead of failing."""
+    for i in range(_RETRIES):
+        try:
+            return fn()
+        except PermissionError:
+            if i == _RETRIES - 1:
+                raise
+            time.sleep(_WAIT_S * (1 + i % 4))
+
+
+def read_text(path: Path) -> str:
+    return _retry(lambda: Path(path).read_text(encoding="utf-8"))
+
+
 def atomic_write_text(path: Path, text: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=".tmp_")
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as f:
             f.write(text)
-        os.replace(tmp, path)
+        _retry(lambda: os.replace(tmp, path))
     except BaseException:
         if os.path.exists(tmp):
             os.unlink(tmp)
@@ -76,7 +96,7 @@ class RunStore:
         p = self.run_dir(run_id) / "state.json"
         if not p.exists():
             raise AppError(ErrorCode.NOT_FOUND, f"Run '{run_id}' not found", fix="Create a run first.")
-        return RunState.model_validate_json(p.read_text(encoding="utf-8"))
+        return RunState.model_validate_json(read_text(p))
 
     def save(self, state: RunState) -> None:
         state.updated_at = now_iso()
@@ -116,7 +136,7 @@ class RunStore:
         p = self.run_dir(run_id) / name
         if not p.exists():
             return []
-        return [json.loads(line) for line in p.read_text(encoding="utf-8").splitlines() if line.strip()]
+        return [json.loads(line) for line in read_text(p).splitlines() if line.strip()]
 
     # --- raw files (immutable) ---
     def write_raw(self, run_id: str, filename: str, df: pd.DataFrame) -> str:

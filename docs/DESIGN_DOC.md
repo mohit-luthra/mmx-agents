@@ -1,19 +1,7 @@
-# mmx-agents — Design Doc (v1.5.2 — architecture frozen; §19 implementation notes, §20 adoption; ATL/BTL/TTL coverage)
-
-> **v1.4.2 errata (design closed after this — further changes come from test results only):** budget-sizing breakeven uses 1/CM^eff,marginal (§11) · Shapley on the original KPI scale, revenue wraps volume × price (§9.8) · P(hit) defined; posterior-predictive is the business default (§11) · two carryover metrics: window contribution vs investment-cohort ROAS (§10) · channel weights s_bc frozen from a pre-declared reference period (§9.2) · reproducibility + ground-truth consistency + parameter vs business recovery (§14).
-
-> **v1.4.1 implementation corrections (no architecture change):** exact mixture expectation, component by component (§9.2) · explicit volume → revenue conversion in ROAS (§10) · effective margin weighted by incremental revenue, with a separate marginal version (§10) · Shapley reference levels per driver (§9.8) · quick fits screen only, full fits certify (§9.6) · goal-seek in expected-target and probability-target modes (§11) · sealed truth stores national-media contribution by cell, not cell ROAS (§8.5).
-
-> **v1.4 changes (last design revision; everything after this is implementation):** Gaussian-mixture errors on log sales instead of Student-t, so expected revenue is finite (§9.2) · Shapley reconciles to the model prediction, residual shown separately, runtime to be benchmarked (§9.8) · national-media ROAS reported at brand level only; cell level gets contribution share (§10, §12) · monetary net price required for revenue from a volume model (§7.1, §9.2) · cell multipliers normalised to a sales-weighted mean of 1 (§9.2) · lagged-sales control removed from the endogeneity table (§9.4) · contribution margin by brand × channel with brand GM fallback (§10, §11) · approval tokens bound to run, dataset version, user and expiry (§6).
-
-> **v1.3 changes (scope frozen after this):** exposure vs spend separated (§9.2, §11) · three-layer evaluation to stop holdout overfitting (§9.5) · stricter auto-repair: unit fix needs corroboration, key duplicates go to Tier 2 (§6, §7.2) · volume preferred KPI; price-sign check depends on KPI (§7.1, §9.7) · order-independent (Shapley) decomposition (§9.8) · cell deviations zero-sum; shared brand-week shock replaced by cross-cell correlated errors (§9.2) · weekly no-extrapolation rule + support flags (§11) · Meridian marked future-only (§3, §9.6).
-
-> **v1.2 changes:** national media modelled at brand level with pooled cell deviations + shared brand-week shock (§9.1–9.2) · category level not estimated; D↔E cannibalisation is a labelled misspecification test (§8, §9.2) · ROAS / profit return / marginal naming with correct breakevens (1/GM) (§10) · optimizer maximises profit, CVaR option, multi-start (§11) · calibration protocol with estimand checks (§9.4a) · Tier 2 approvals bound to a parameter hash with before/after preview (§6) · LLM egress policy (§13) · richer evaluation metrics, 4-scenario demo, 5 screens, phased build with completion criteria, PyMC only (§14–16).
-
-> **v1.1 changes:** duplicate-handling wording unified (§6, §7.2) · scenario simulation assumptions + curve scope defined (§11) · optimizer objective made smooth; quantiles evaluated post-hoc (§11) · runtime state vs exported files standardised (§3, §12) · Scenario Agent placement in UI/demo (§4, §15) · baseline-share caveat (§9.7).
+# MMX Agents: design document
 
 **Agentic Media ROI / MMX system for a multi-brand consumer goods company**
-Single source of truth. Supersedes all earlier brainstorm rounds. If code disagrees with this doc, fix one of them deliberately — never silently.
+This is the design specification: the reasoning behind every modelling and governance choice. `ARCHITECTURE.md` maps it to the code; where a file name or run mode below differs from the code, the code and `ARCHITECTURE.md` are authoritative. The concise operating summary of the method is the in-app Methodology page (`backend/mmx/knowledge/methodology.md`).
 
 ---
 
@@ -26,9 +14,9 @@ Most "AI for MMM" demos wrap a chatbot around a model. This system does the oppo
 
 ---
 
-## 1. What is being evaluated → what we show
+## 1. The brief and what the system delivers
 
-| Their ask | What "good" looks like | Owner |
+| The brief asks | What "good" looks like | Owner |
 |---|---|---|
 | 1. Reduce time to analytical dataset | Messy multi-brand files → model-ready panel in minutes, with an audit trail | **Data Agent** |
 | 2. Reduce time to final model + iterate on business intuition | Fewer fit→diagnose→refit cycles; "our lift test says YouTube ≈ 2×" becomes a calibrated prior and a refit | **Model Agent** |
@@ -37,8 +25,6 @@ Most "AI for MMM" demos wrap a chatbot around a model. This system does the oppo
 | Synthetic data + prototype | 4+1 brands × 4 sales channels, planted problems, sealed ground truth | `synth/` |
 | Methodology depth | Hierarchy, ROI, optimizer, endogeneity, promo/trade economics | §9–§11 |
 | Agentic vs deterministic | Explicit map across the full MMX cycle | §5 |
-
-**Upgrade over Echo (say this openly):** Echo's LLM touchpoints are *LLM-assisted* — one suggestion, then stop. Here agents run *loops* with stop rules and escalation. Echo is single-brand national; this is multi-brand × sales-channel hierarchical. Echo's deterministic pieces (fix codes, profiler, bundle contract, engine abstraction) are reused.
 
 ---
 
@@ -59,7 +45,7 @@ Most "AI for MMM" demos wrap a chatbot around a model. This system does the oppo
             ┌──────────────────────── UI (React) ────────────────────────┐
             │ Pipeline view │ Agent transcript │ Approval inbox │ Chat │ Scenario planner │
             └──────────────────────────────┬──────────────────────────────┘
-                                           │ REST + SSE
+                                           │ REST (polling)    
             ┌──────────────────────── API (FastAPI) ─────────────────────┐
             │  Supervisor (stage state machine, mode per stage: Auto/Assist/Manual)  │
             │      │             │              │               │                │
@@ -80,30 +66,10 @@ Most "AI for MMM" demos wrap a chatbot around a model. This system does the oppo
 ```
 
 **Two kinds of files, never mixed:**
-- **Runtime state** (`state/<run_id>/`) — what the system needs to resume: `run_state.json` (source of truth for stage status, recipe, approvals), `actions.jsonl` (append-only action + undo log), `llm_audit.jsonl` (every LLM payload/response), `llm_cache/`.
-- **Exports** (`artifacts/runs/<run_id>/export/`) — what humans and other dashboards consume (§12). Generated from runtime state by `bundle.py`; `audit_log.jsonl` there is the merge of `actions.jsonl` + `llm_audit.jsonl` with client identifiers stripped.
-- **Golden artifacts** (`artifacts/golden/`) — pre-computed champion `posterior.nc` + its export folder, used by Cached mode.
+- **Runtime state** (`backend/data/runs/<run_id>/`): what the system needs to resume and audit: the run state (stage status, recipe, approvals), append-only action and LLM audit logs, model versions (spec, status, posterior draws, results), calibrations and scenarios.
+- **Exports**: what humans and other dashboards consume (§12), generated from runtime state, with client identifiers stripped from the audit log.
 
-### Repo
-
-```
-mmx-agents/
-├── docs/DESIGN_DOC.md
-├── synth/      generate_cpg_data.py · dgp.py · sealed_truth.json · eval_harness.py · golden_questions.yaml
-├── core/       contracts.py · profiler.py · validators.py · fix_codes.py · fix_executor.py
-│               granularity.py · features.py · engines/{base.py, pymc_hier.py}   (meridian_adapter.py = future, not MVP)
-│               diagnostics.py · roi.py · optimizer.py · scenario.py · bundle.py
-├── tools/      registry.py  (the ONLY surface agents can call)
-├── agents/     llm_gateway.py · supervisor.py · data_agent.py · model_agent.py
-│               insights_agent.py · scenario_agent.py · briefs.py
-├── jobs/       runner.py  (training in a separate process: timeout + memory cap)
-├── state/      run_state.json · actions.jsonl · llm_audit.jsonl · llm_cache/
-├── artifacts/  golden/ (cached champion .nc + bundle) · runs/
-├── api/        main.py · routes.py · errors.py
-├── cli/        mmx.py   (manual mode: `mmx repair --plan plan.json`, `mmx fit --mode quick`)
-├── ui/
-└── scripts/    preflight.py · warmup_sampler.py
-```
+The code layout is described in `ARCHITECTURE.md`.
 
 ---
 
@@ -279,7 +245,7 @@ TV & YouTube flighted together (collinearity) · promo timed with TV bursts · a
 | Price, promo, distribution, baseline | Brand × cell |
 | Seasonality | Brand × cell, partially pooled |
 
-**Key point for the interview:** four sales-channel rows per brand-week are **not** four independent observations of national TV. More rows ≠ more information; pooling cannot create variation the data doesn't have. Hence brand-level media response, errors correlated across a brand's cells (below), and cell deviations only as far as the data supports them. Population scaling is **not** used (meaningless for channel cells); each cell is scaled by its own mean baseline sales so small cells (Q-com) aren't swamped by GT. If a geo (state) version is built later, scale by target universe (households / 18+), not total population.
+**Key point:** four sales-channel rows per brand-week are **not** four independent observations of national TV. More rows ≠ more information; pooling cannot create variation the data doesn't have. Hence brand-level media response, errors correlated across a brand's cells (below), and cell deviations only as far as the data supports them. Population scaling is **not** used (meaningless for channel cells); each cell is scaled by its own mean baseline sales so small cells (Q-com) aren't swamped by GT. If a geo (state) version is built later, scale by target universe (households / 18+), not total population.
 
 ### 9.2 Model (log-linear, per cell b,c, week t)
 
@@ -307,7 +273,7 @@ w_bcm = exp(η_bcm) / Σ_c s_bc · exp(η_bcm)        s_bc = cell's share of bra
       → the 4 cells share weekly shocks and are NOT counted as 4 independent observations
 ```
 
-**Why not Student-t (v1.3):** on the log scale, a Student-t error has no finite exponential moment — E[exp(ε)] = ∞ — so exp(prediction) gives a median, not a mean, and expected incremental revenue is undefined. A two-component Gaussian mixture keeps robustness with finite moments. Fallback if the mixture samples poorly: plain multivariate Gaussian on log sales plus the Data Agent's explicit outlier flags.
+**Why not Student-t:** on the log scale, a Student-t error has no finite exponential moment — E[exp(ε)] = ∞ — so exp(prediction) gives a median, not a mean, and expected incremental revenue is undefined. A two-component Gaussian mixture keeps robustness with finite moments. Fallback if the mixture samples poorly: plain multivariate Gaussian on log sales plus the Data Agent's explicit outlier flags.
 **Expected sales (exact, per cell c, per posterior draw)** — the exponential moment of each component, then mixed. Plugging the mixture's average variance into one exponential is **wrong**:
 
 `E[Y_c] = exp(μ_c) · [ (1 − p) · exp(½ Σ_cc) + p · exp(½ κ² Σ_cc) ]`
@@ -326,7 +292,7 @@ One deterministic function `mixture_expected_value(mu, var_cc, p, kappa)` used e
 - Where exposure is missing or unreliable, spend is the proxy — flagged per channel in the model card.
 - The optimizer works in spend; it converts spend → exposure with each channel's recent cost rate (CPM / cost per GRP), **assuming a constant cost rate within the allowed range** (stated; inventory inflation at higher spend is a known limitation).
 
-**Why not a shared brand-week shock term (v1.2):** a free `u_bt` lives at exactly the same brand × week level as national media, so it can soak up the media signal. Correlated errors across cells give the same protection against overconfidence without competing with media. A sensitivity fit (independent errors vs correlated) is run, and media posteriors must be stable across the two.
+**Why not a shared brand-week shock term:** a free `u_bt` lives at exactly the same brand × week level as national media, so it can soak up the media signal. Correlated errors across cells give the same protection against overconfidence without competing with media. A sensitivity fit (independent errors vs correlated) is run, and media posteriors must be stable across the two.
 
 - Stockout / pre-launch / excluded weeks are **masked from the likelihood**.
 - Distribution enters with an estimated elasticity (not fixed at 1); log-linear form makes media scale with shelf presence — media can't sell what isn't on the shelf.
@@ -382,10 +348,10 @@ After the final check, the champion is refit on all 156 weeks for reporting; the
 
 ### 9.6 Sampling
 PyMC + **nutpie**. Quick and full fits use the **identical model graph and priors** — only draws differ.
-- Quick: 2 chains, ~300 tune / 300 draws (live loop) — **screening and directional diagnosis only**; quick-fit results are labelled 'preliminary' and can never pass the production scorecard or report final ROI
-- Full: 4 chains, ~1000 tune / 2000 draws (pre-computed, cached)
+- Quick: 2 chains, 250 tune / 250 draws (live loop) — **screening and directional diagnosis only**; quick-fit results are labelled 'preliminary' and can never pass the production scorecard or report final ROI
+- Full: 4 chains, 1,000 tune / 1,000 draws (run in the background, saved as a model version)
 - **Never MAP** for the hierarchical model (collapses group variances). ADVI only as a labelled rough preview.
-- Warm-up compile before the demo. Meridian: future optional adapter, not in MVP scope.
+- The first fit on a new machine compiles the model (several minutes); later fits reuse the compiled code. A Meridian adapter can be added behind the same engine interface.
 
 ### 9.7 Locked scorecard (rules of thumb — presented as ours, not industry standard)
 
@@ -528,7 +494,7 @@ Results always carry intervals; if the lift interval includes zero → "realloca
 
 ## 12. Outputs — portable, versioned JSON
 
-Location: `artifacts/runs/<run_id>/export/` (golden copy in `artifacts/golden/export/`). Every file carries `schema_version`, `run_id`, `created_at`.
+Location: downloads from the Results page (`/api/runs/<run_id>/export/<name>`). Every file carries `schema_version`, `run_id`, `created_at`.
 
 | File | Contents |
 |---|---|
@@ -544,17 +510,18 @@ All validated against JSON Schema; downloadable; any dashboard can run what-ifs 
 
 ## 13. Runtime safety & error handling
 
-**Three run modes:** **Cached** (full fit from the night before; loads in seconds — what the demo shows) · **Quick** (live short fit, same spec) · **Full** (offline only).
+**Three run modes:** **Quick** (short chains, screening) · **Validation** (quick with the last 13 weeks held out and scored once) · **Full** (long chains; the only mode that can certify ROI). Saved models load in seconds; any of them can be made active.
 
-- Training runs in a **separate process** with timeout + memory cap. OOM kills the child, not the server. On failure: "Fit stopped (timeout) — showing last cached model."
-- Long jobs: async + SSE progress; no long blocking HTTP calls.
-- Global exception handler → structured JSON error; per-stage React `ErrorBoundary`; stage status `ok / warn / blocked` with code + fix.
-- State checkpointed after every step → failures **resume**, never restart.
+- Training runs in a **separate process** with a time limit (watchdog). A crash or a kill ends the child, not the server; a lost or dead fit is marked failed with its error, and the last active model stays in use.
+- **Progress heartbeat:** while sampling, the fit reports draws done, divergences and the time of the last new draw; a fit that is alive but has drawn nothing new for 15 minutes is flagged as stalled, and can be stopped from the UI.
+- Long jobs never block an HTTP call: the UI polls the version's status.
+- Global exception handler → structured JSON error (`code`, `message`, `fix`); per-page React `ErrorBoundary`; stage status `ok / warn / blocked / running` with a reason.
+- All state is written atomically (with retries for Windows file locks); every step is recorded, so the pipeline can be replayed.
 
 ### LLM Gateway
 - **Limits:** Groq free tier is per-model RPM/RPD/TPM and has been changing — **read actual limits from the console and response headers; never hard-code assumptions.** Pin model names in config with a fallback model/provider.
 - **Call budget:** LLM only at decision points; target < 50 calls per full demo.
-- **Replay cache:** keyed by hash(stage, prompt); rehearsal fills it, demo replays at zero quota.
+- **Replay cache:** keyed by hash(stage, prompt); off by default, so every call is live and logged.
 - **429:** honour `retry-after`, max 2 retries.
 - **Circuit breaker:** 3 consecutive failures → session switches to deterministic mode with a visible banner.
 - **Output safety:** never depend on the LLM returning perfect JSON. LLM proposes intent + tool + arguments → **Pydantic validates arguments** → Python executes → deterministic verifier decides success. One repair attempt on invalid output → deterministic fallback. Temperature 0. (Provider features for tool use / strict structured output vary by model — verify for the pinned model; the design doesn't rely on them.)
@@ -569,7 +536,7 @@ All validated against JSON Schema; downloadable; any dashboard can run what-ifs 
 |---|---|
 | Data Agent | Recall + false positives on 10 planted problems; **time from raw files to model-ready panel** (vs a manual baseline) |
 | Model Agent | Iterations to champion; holdout accuracy; diagnostic pass rate; true vs estimated ROAS per brand × media **and interval coverage** (how often the 90% interval contains the truth); bias from the D↔E misspecification |
-| Insights Agent | 30–40 golden questions (descriptive / diagnostic / prescriptive / out-of-scope / multi-turn): tool-selection accuracy, **numeric correctness vs sealed truth**, refusal precision, latency |
+| Insights Agent | Golden questions (concept / descriptive / diagnostic / prescriptive / out-of-scope): retrieval and tool-selection accuracy, gate pass rate (numbers, claims, rules, citations), refusal precision, latency |
 | Optimizer | Constraint violations (target 0); multi-start agreement; lift interval |
 | Resilience | Full pipeline completes with the LLM disabled (all stages in Manual/deterministic) |
 | Recovery, two levels | **Parameter** recovery (adstock, Hill, β) **and business** recovery (ROAS, profit return, contributions) — good coefficients don't guarantee good recommendations |
@@ -577,50 +544,6 @@ All validated against JSON Schema; downloadable; any dashboard can run what-ifs 
 **Ground-truth consistency:** true Shapley contributions in `sealed_truth.json` are computed with the **same driver groups, reference levels, scale and margin definitions** as the fitted model — otherwise a definition mismatch gets misread as model error.
 
 **Reproducibility:** every run records random seeds (generator, sampler, optimizer starts), pinned library versions (lockfile), model configuration and dataset hashes in `model_card.json`. Same environment + same seeds → same outputs.
-
----
-
-## 15. Demo run-book
-
-**Night before:** full fits → `artifacts/golden/` · `preflight.py` (cache files, bundle schema, Groq key + limits, ports) · rehearse once to fill the replay cache · record backup video.
-
-**Live (≈20 min):**
-1. **Data (ask 1):** drop messy files → agent harmonises, catches lakhs via CPM, flags stockouts/GST/sell-in, asks approval on umbrella allocation → clean panel + audit trail + "9/10 planted issues caught."
-2. **Model (ask 2):** quick fit shows TV/YouTube collinearity + baseline collapse → agent diagnoses, proposes one controlled change at a time, refits, logs experiment table → user: "our lift study says YouTube ≈ 2×" → agent checks the estimand (sales or awareness? interval? overlap?) → calibration proposal card → approve exact prior → refit → "this exact spec, fully sampled last night" → **true vs estimated ROAS with interval coverage**.
-3. **Insights (ask 3):** "Which brands have the highest profit return from digital?" · "Why is Brand C promo ROI negative?" · "Is YouTube really better than TV for Brand A?" → grounded numbers, intervals, limitations · off-topic question refused.
-4. **Scenarios (ask 3, Scenario Planner tab):** "We have an extra ₹5 Cr — where should it go?" → portfolio optimizer on profit, one allocation + P10–P90, marginal returns, constraints shown · "What budget does Brand B need for +10% revenue?" → goal-seek with P(hit), baseline assumptions shown · save → `scenarios.json` → download the export folder.
-
-**Screens (5):** Pipeline · Data workspace (issues, proposals, approvals) · Model workspace (candidates, diagnostics, comparisons) · Results (contributions, ROAS, profit return, intervals) · Copilot (chat + scenarios). The point of every screen: what the agent did, why, what the verifier found, whether approval is needed.
-
-**Deliberate failure moments:** broken file → graceful `blocked` + template · Groq key removed → banner, Manual mode, work continues · fit timeout → cached model fallback.
-
-**Scripted moments (rehearsed, not improvised):**
-- **The planted issue the agent doesn't auto-fix:** the lakhs unit error with no corroborating metadata. The CPM anomaly is evidence, not proof → Tier 2 proposal with the evidence → human approves → fixed. Point to make: the system *asked* instead of guessing.
-- **Worked calibration example:** analyst uploads `lift_studies.csv` (schema: study_id, brand, channel, metric_type ∈ {sales_lift_pct, incremental_roas, awareness_lift}, estimate, ci_low, ci_high, start, end, geography).
-  1. First study is **awareness lift** → agent declines: "measures awareness, not sales; can't calibrate ROAS" → recorded as `rejected: estimand_mismatch` so it is never re-proposed for that run.
-  2. Second study: YouTube incremental ROAS 2.0× (1.4–2.6), 6 weeks, 4 states, inside the modelling window → agent flags overlap and widens the prior → proposal card shows the prior, prior-predictive check, and before/after ROAS → human approves → refit → scorecard comparison.
-- **Comparative claim caught:** ask "Is YouTube better than TV for Brand A?" where intervals overlap → the answer says "not distinguishable: P(YouTube > TV) = 0.62" instead of "yes".
-
-**Deck:** 6–8 slides — problem, architecture, agent vs deterministic map, hierarchy & model, ROI & optimizer, guardrails, results, limitations.
-
----
-
-## 16. Build order (always demo-able at each step)
-
-| Phase | Build | Done when |
-|---|---|---|
-| 1 | `synth/` generator + DGP + sealed truth + planted problems | Same seed → identical data; truth file reconciles with data |
-| 2 | Contracts, profiler, validators, fix executor, granularity | **Manual CLI** turns raw files into a model-ready panel |
-| 3 | PyMC hierarchical engine + diagnostics; nutpie timed on the demo laptop | Champion passes scorecard; golden artifacts cached |
-| 4 | ROI, contribution, optimizer, bundle | Contributions reconcile to actuals; optimizer passes constraint checks |
-| 5 | Tool registry + supervisor + LLM gateway | Agent runs a bounded loop end-to-end; LLM-off mode still completes |
-| 6 | Four agents + eval harness | Measured improvement vs manual workflow |
-| 7 | FastAPI + React UI | Full local analyst experience |
-| 8 | Tests, docs, rehearsal, backup video, deck | Reproducible GitHub repo |
-
-**Engines:** build **PyMC only** behind `engines/base.py` (`fit`, `diagnostics`, `predict`, `contributions`). A Meridian adapter is optional and only if time is left — one credible engine beats two half-built ones.
-
-**Three things to protect throughout:** the agent is not the model · the agent is not the data owner · the chatbot is not the insights engine.
 
 ---
 
@@ -636,19 +559,6 @@ All validated against JSON Schema; downloadable; any dashboard can run what-ifs 
 - Category-level pooling is not estimated with 1–2 brands per category.
 - Profit metrics use brand gross margin when channel contribution margins aren't supplied (flagged).
 - Lognormal mean correction depends on the error model being right in the tails.
-
----
-
-## 18. Open items
-
-- [ ] Confirm Groq free-tier limits for chosen models in the console
-- [ ] Time nutpie quick/full fits on the demo laptop — **budget: quick fit < 2 min end-to-end, else pre-bake the quick fit too**
-- [ ] Time Shapley decomposition on the demo dataset — **budget: < 10 min for the cached artifact; else reduce orderings (e.g. 500 → 200) and record the variance trade-off**
-- [ ] Time the optimizer (multi-start) — **budget: < 30 s per scenario in the live demo**
-- [ ] Measure the manual baseline (same synthetic files via CLI) for the before/after claim
-- [ ] One-page agent vs deterministic diagram of the MMX cycle for the deck
-- [ ] Interview date → decide what's live vs pre-baked
-- [ ] Reuse list from Echo: fix codes, profiler, errors, bundle writer, engine base
 
 ---
 
@@ -714,7 +624,7 @@ The model reads the tables separately; national spend is never joined onto cell 
 
 **19.17 Multi-seed evaluation.** ≥ 10 seeds per mode. Metrics: matched-mode parameter recovery; stress-mode business recovery; 90% interval coverage; **optimizer regret** vs an oracle allocation computed on the true DGP; Data Agent **detection** accuracy and **repair** accuracy reported separately; unsafe-auto-repair count (target 0).
 
-**19.18 Runtime safety.** Cached results are shown as current only if dataset hash, model spec hash and run provenance all match; otherwise a "previous run, may be stale" banner. State files are written atomically (write temp → rename) with a per-run lock. Reproducibility is promised **within declared tolerances** under a pinned environment, not bit-for-bit across hardware.
+**19.18 Runtime safety.** Saved results are shown as current only if dataset hash, model spec hash and run provenance all match; otherwise a "previous run, may be stale" banner. State files are written atomically (write temp → rename) with a per-run lock. Reproducibility is promised **within declared tolerances** under a pinned environment, not bit-for-bit across hardware.
 
 ---
 
@@ -781,7 +691,7 @@ Where the model is least certain (wide intervals, prior-dominated channels), the
 
 The deck states before/after numbers only from the evaluation harness: the manual baseline is the same synthetic files cleaned and modelled by hand using the CLI (timed), against the agent-assisted run. Practitioner estimates from past client work may be quoted only if labelled as estimates.
 
-### 20.8 In the demo
+### 20.8 Adoption moment
 
 One adoption moment, from the brand manager's view: ask "Is YouTube working for Brand A?" → plain-language answer with a decision label → the **platform reconciliation** card explaining why Google reports a higher ROAS → "how sure are we?" → the system suggests a geo test to firm it up.
 

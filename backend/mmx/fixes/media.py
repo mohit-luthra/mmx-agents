@@ -65,20 +65,29 @@ class DisaggregateMonthly:
         new = []
         for _, r in src.iterrows():
             month = pd.Timestamp(r["week_start"]).to_period("M")
-            mondays = pd.date_range(month.start_time, month.end_time, freq="W-MON")
-            k = len(mondays) or 1
-            for d in mondays:
+            m0, m1 = month.start_time.normalize(), month.end_time.normalize()
+            ndays = (m1 - m0).days + 1
+            # every Monday-start week that overlaps the month gets its share of the month's days
+            for d in pd.date_range(m0 - pd.Timedelta(days=6), m1, freq="W-MON"):
+                overlap = (min(d + pd.Timedelta(days=6), m1) - max(d, m0)).days + 1
+                if overlap <= 0:
+                    continue
                 row = r.drop(labels=["_row", "_exclude", "_flags"]).to_dict()
                 row["week_start"] = d.strftime("%Y-%m-%d")
                 for c in ("spend_inr", "exposure"):
                     if c in row and pd.notna(row[c]):
-                        row[c] = float(row[c]) / k
+                        row[c] = float(row[c]) * overlap / ndays
                 new.append(row)
+        if new:  # weeks shared by two months receive two parts: combine them into one row per week
+            nd = pd.DataFrame(new)
+            num = [c for c in ("spend_inr", "exposure") if c in nd.columns]
+            first = nd.drop(columns=num).groupby("week_start", as_index=False).first()
+            new = first.merge(nd.groupby("week_start", as_index=False)[num].sum(min_count=1), on="week_start").to_dict("records")
         ws.flag(p["file"], m, "monthly_source", exclude=True)
-        return ws.add_rows(p["file"], pd.DataFrame(new), "derived_from_monthly:equal_split")
+        return ws.add_rows(p["file"], pd.DataFrame(new), "derived_from_monthly:day_weighted")
 
     def describe(self, p):
-        return f"Split {p.get('media')} monthly totals for brand {p.get('brand')} equally across each month's weeks (assumption flagged; monthly rows kept)."
+        return f"Split {p.get('media')} monthly totals for brand {p.get('brand')} across weeks in proportion to calendar days (assumption flagged; monthly rows kept)."
 
 
 class ClassifyUmbrella:

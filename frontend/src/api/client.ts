@@ -16,7 +16,7 @@ export class ApiError extends Error {
   }
 }
 
-const TIMEOUT_MS = 60_000;
+const TIMEOUT_MS = 120_000; // optimizer and two LLM calls can take a while; the backend has its own timeouts
 
 export async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   const ctrl = new AbortController();
